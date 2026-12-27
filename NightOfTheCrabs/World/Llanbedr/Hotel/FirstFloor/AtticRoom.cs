@@ -2,7 +2,7 @@ using NightOfTheCrabs.Inventory.Items.Llanbedr;
 using NightOfTheCrabs.Inventory.Items.ShellIsland;
 using static NightOfTheCrabs.World.World;
 
-namespace NightOfTheCrabs.World.Llanbedr;
+namespace NightOfTheCrabs.World.Llanbedr.Hotel.FirstFloor;
 
 public class AtticRoom() : Location("Attic Room",
     @"

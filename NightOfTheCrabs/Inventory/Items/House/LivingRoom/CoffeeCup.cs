@@ -46,17 +46,17 @@ public class CoffeeCup : Item
         return Drink();
     }
 
-    public override string GetLocationDescription(World.World.LocationType locationType)
+    public override string GetLocationDescription(LocationType locationType)
     {
         var returnText = locationType switch
         {
-            NightOfTheCrabs.World.World.LocationType.House => "A cup of freshly brewed coffee on the table beside the armchair",
-            NightOfTheCrabs.World.World.LocationType.Kitchen => "A cup of coffee on the kitchen counter",
-            NightOfTheCrabs.World.World.LocationType.Garden => "A cup of coffee on a garden bench",
-            NightOfTheCrabs.World.World.LocationType.Outside => "A cup of coffee on the ground",
+            LocationType.House => _isFull ? "A cup of freshly brewed coffee on the table beside the armchair" : "An empty coffee mug on the table besides the armchair.",
+            LocationType.Kitchen => _isFull ? "A cup of coffee on the kitchen counter" : "An empty coffee mug on the kitchen counter",
+            LocationType.Garden => _isFull ? "A cup of coffee on a garden bench" : "An empty coffee on a garden bench",
+            LocationType.Outside => _isFull ? "A cup of coffee on the ground" : "An empty coffee on the ground",
             _ => "A cup of coffee"
         };
 
-        return returnText + (_isFull ? ". It is still full." : ". It is empty.");
+        return returnText;
     }
 }

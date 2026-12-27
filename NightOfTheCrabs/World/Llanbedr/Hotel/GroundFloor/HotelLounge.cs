@@ -1,7 +1,7 @@
 using NightOfTheCrabs.Inventory.Items.Llanbedr;
 using static NightOfTheCrabs.World.World;
 
-namespace NightOfTheCrabs.World.Llanbedr;
+namespace NightOfTheCrabs.World.Llanbedr.Hotel.GroundFloor;
 
 public class HotelLounge() : Location("Hotel Lounge",
     @"

@@ -1,6 +1,6 @@
 namespace NightOfTheCrabs.World.Llanbedr.Hotel.FirstFloor;
 
-public class Hallway() : Location("Hallway", "The doors to your room, and that of Pat.", World.WorldLocationType.Llanbedr, World.LocationType.HotelLlanbedr)
+public class Hallway() : Location("Hallway", "The hallway offers access to the hotel rooms. It is decorated with various tidbits.", World.WorldLocationType.Llanbedr, World.LocationType.HotelLlanbedr)
 {
     protected override void InitializeItems()
     {

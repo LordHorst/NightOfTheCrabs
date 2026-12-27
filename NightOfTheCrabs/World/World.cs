@@ -60,6 +60,7 @@ public static class World
     }
 
     private static Location? _currentLocation;
+    private static Location? _livingRoom;
     private static Location? _detentionCell;
     private static Location? _interrogationRoom;
     private static Location? _hotelLounge;
@@ -225,6 +226,7 @@ public static class World
         var livingRoom = new LivingRoom();
         var laboratory = new Laboratory();
         var bedroom = new Bedroom();
+        _livingRoom = livingRoom;
         
         // Add exits to locations
         kitchen.AddExit("south", livingRoom);
@@ -680,6 +682,21 @@ public static class World
     }
 
     public static Location? GetCurrentLocation() => _currentLocation;
+
+    internal static void MovePackedSuitcaseToLivingRoom(Item suitcase)
+    {
+        var livingRoom = _livingRoom ??
+                         throw new InvalidOperationException("The living room has not been initialized.");
+        var currentLocation = GetCurrentLocation() ??
+                              throw new InvalidOperationException("There is no current location.");
+
+        if (currentLocation.LocationType != LocationType.HouseBedroom)
+            throw new InvalidOperationException("The suitcase can only be packed in the bedroom.");
+
+        var packedSuitcase = currentLocation.RemoveItem(suitcase.Name) ??
+                             throw new InvalidOperationException("The suitcase is not in the bedroom.");
+        livingRoom.AddItem(packedSuitcase);
+    }
     
     public static string GetCurrentLocationDebug()
     {
