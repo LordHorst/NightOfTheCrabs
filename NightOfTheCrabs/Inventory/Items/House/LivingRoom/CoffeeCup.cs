@@ -30,12 +30,12 @@ public class CoffeeCup : Item
 
             var coffeeAge = GameClock.CurrentTime - _brewedAt;
             if (coffeeAge < TimeSpan.FromMinutes(20))
-                return "You drink the hot coffee. It warms you through; Cliff feels refreshed and full of energy.";
+                return "You drink the hot coffee. It warms you through and you feel refreshed and full of energy.";
 
             if (coffeeAge < TimeSpan.FromMinutes(40))
-                return "The coffee is lukewarm, but it still puts you in good spirits. Cliff feels ready for the long drive.";
+                return "The coffee is lukewarm, but it still puts you in good spirits. You feel ready for the long drive.";
 
-            return "The coffee is cold. Cliff is annoyed with himself for forgetting it again, and hopes this isn't a bad omen for what is to come.";
+            return "The coffee is cold. You are annoyed with yourself for forgetting it again, and hope this isn't a bad omen for what is to come.";
         }
 
         return "The cup is empty.";
