@@ -10,9 +10,9 @@ A framed map of the British Isles hangs above the mantel, its edges curled from 
 The room smells faintly of old paper, pipe smoke, and furniture polish—orderly, masculine, and faintly melancholic.
 
 A reel-to-reel tape recorder sits beside a stack of notebooks, some half-filled with sketches of crustaceans and marginalia in your neat, angular script.
-The only sign of recent disruption is the telegram resting beside the whisky glass on the table — its message folded, read, and reread.
+The black telephone stands beside the window. The morning light falls across a telegram and a half-finished glass of whisky.
 
-It is a room made for quiet thought, not comfort. A place to think, to plan. A sanctuary from the irrational.",
+It is a room made for quiet thought, not comfort. A place to think and plan while you wait for news.",
     WorldLocationType.London,
     LocationType.House)
 {

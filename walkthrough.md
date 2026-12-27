@@ -1,35 +1,39 @@
-# Walkthrough: Chapter 1 bis Ende von Kapitel 2
+# Walkthrough: Kapitel 1 bis 4
 
-Im Debug-Build erscheinen vor Spielbeginn Titel und Prolog mit drei Eingabeaufforderungen. Drücke dort jeweils `Enter`; danach beginnt die folgende Befehlsfolge. Im normalen Build startest du direkt im Living Room.
+Im Debug-Build erscheinen vor Spielbeginn Titel und Prolog mit drei Eingabeaufforderungen. Drücke dort jeweils `Enter`; danach beginnt die folgende Befehlsfolge. Im normalen Build startest du direkt im Living Room. Die Spielzeit beginnt am Samstag um 08:00 Uhr. Gegen 09:00 Uhr klingelt das Telefon im Living Room; nimm den Anruf innerhalb von zehn Zügen an.
 
 Gib die Befehle in dieser Reihenfolge ein:
 
 1. `take pipe`
-2. `north` — vom Living Room in die Kitchen
-3. `take tobacco`
-4. `south` — zurück in den Living Room
-5. `west` — Reise nach Llanbedr anfragen
-6. `yes`
-7. `north` — vom Hotel in den Common Room
-8. `west` — in den Hallway
-9. `north` — in den Attic Room
-10. `take binoculars`
-11. `south` — zurück in den Hallway
-12. `east` — in den Common Room
-13. `south` — zum Hotel
-14. `south` — zu den Sand Dunes
-15. `east` — zum Compound Fence
-16. `use binoculars` — Cliff wird verhaftet; Kapitel 1 endet.
-17. `use cell door` — das Verhör beginnt und Kapitel 2 wird angekündigt.
-18. `use telephone` — Cliff ruft Sir Ronald Bradley an und wird freigelassen. Er kommt in der Hotel Lounge an.
-19. `use Pat` — Pat schlägt einen Spaziergang zum Strand vor.
-20. `pat follow` — Pat begleitet Cliff.
-21. `east` — von der Lounge zum Hotel
-22. `south` — zu den Sand Dunes
-23. `south` — zum South End Beach
-24. `east` — zur Tideline
-25. `east` — zur Waterline
-26. `use sea` — Cliff wird Zeuge von Bartholomews Tod; Kapitel 2 endet.
+2. `up` — vom Living Room ins Bedroom
+3. `pack suitcase`
+4. `down` — zurück ins Living Room
+5. `north` — vom Living Room in die Kitchen
+6. `take tobacco`
+7. `south` — zurück ins Living Room
+8. `answer phone` — nimm Grisedales Anruf an; `use telephone` oder `take telephone` funktionieren ebenfalls.
+9. `west` — Reise nach Llanbedr anfragen
+10. `yes`
+11. `north` — vom Hotel in den Common Room
+12. `west` — in den Hallway
+13. `north` — in den Attic Room
+14. `take binoculars`
+15. `south` — zurück in den Hallway
+16. `east` — in den Common Room
+17. `south` — zum Hotel
+18. `south` — zu den Sand Dunes
+19. `east` — zum Compound Fence
+20. `use binoculars` — Cliff wird verhaftet; Kapitel 1 endet.
+21. `use cell door` — das Verhör beginnt und Kapitel 2 wird angekündigt.
+22. `use telephone` — Cliff erreicht Grisedale und wird freigelassen. Er kommt in der Hotel Lounge an.
+23. `use Pat` — Pat schlägt einen Spaziergang zum Strand vor.
+24. `pat follow` — Pat begleitet Cliff.
+25. `east` — von der Lounge zum Hotel
+26. `south` — zu den Sand Dunes
+27. `south` — zum South End Beach
+28. `east` — zur Tideline
+29. `east` — zur Waterline
+30. `use sea` — Cliff wird Zeuge von Bartholomews Tod; Kapitel 2 endet.
 
 Statt `use sea` kannst du auch `examine sea` eingeben. Damit endet Kapitel 2. Mit `sleep` beginnt anschließend Kapitel 3 am nächsten Morgen.
 
@@ -41,7 +45,7 @@ Mit `score` kannst du jederzeit den Gesamtpunktestand prüfen. Im Debug-Build we
 
 **Kapitel 1**
 
-- `take pipe` (3), `take tobacco` (3), `read telegram` (2) und `use telephone` im Living Room (3)
+- `take pipe` (3), `take tobacco` (3), `read telegram` (2) und Grisedales eingehenden Anruf mit `answer phone` (3)
 - In der Kitchen: `take knife` (1), `take cookie` und `eat cookie` (2)
 - `take whiskey`, danach `drink whiskey` (je 1)
 - Im Laboratory: `use microscope` (2), `examine specimen tank` (1), `take camera` (2)

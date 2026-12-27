@@ -18,7 +18,7 @@ public class Telephone : Item
         if (GetCurrentLocation()?.LocationType != LocationType.InterrogationRoom)
             return "There is no line here.";
 
-        AwardChapterPoints("call-bradley-from-interrogation", 3);
+        AwardChapterPoints("call-grisedale-from-interrogation", 3);
         return Story.InterrogationAndRelease();
     }
 

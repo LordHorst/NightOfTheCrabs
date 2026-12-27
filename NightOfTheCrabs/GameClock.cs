@@ -5,7 +5,7 @@ namespace NightOfTheCrabs;
 
 public static class GameClock
 {
-    private static readonly DateTime StartTime = new(1972, 6, 21, 17, 0, 0);
+    private static readonly DateTime StartTime = new(1972, 6, 24, 8, 0, 0);
 
     public static DateTime CurrentTime { get; private set; } = StartTime;
     public static TimeSpan TurnDuration { get; private set; } = TimeSpan.FromMinutes(10);

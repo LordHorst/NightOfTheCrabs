@@ -71,34 +71,48 @@ public static class Story
         TypeWriteLine("\t\tA text adventure based on the novel by Guy N. Smith");
     }
 
-    internal static void IntroText()
+internal static void IntroText()
+{
+    TypeWriteLine(@"
+You are Cliff Davenport - professor, botanist, and a man who has always trusted the sea to behave itself.
+
+It is Monday, 19 June 1972. Shortly before seven you are in your laboratory, moving specimens of sea plants from the glass tanks to the drying racks, the small routine of a working morning. Ian and Julie are due at nine, back from their week on the Welsh coast, and Julie will make you something to eat the moment she steps through the door. You are vaguely hungry, and entirely unworried.
+
+The morning wears on. Nine o'clock passes. Then ten. At first you are merely impatient; no doubt they lingered somewhere for a last night away and slept it off. By lunchtime the impatience has curdled into something colder. Your thoughts run to road accidents, and to the way Ian drives that old red MG of his, registration MNO 897, far too fast for narrow coast roads.
+
+Shortly after three, the doorbell rings. Through the frosted glass: two blue uniforms.
+A thin-faced sergeant steps over your threshold without being invited. A red MG sports car, MNO 897, has been found abandoned on Shell Island. Inside it, your nephew's clothing. And a young woman's. A search is still going on; the coastguards have helicopters up; they have found nothing. It appears that Ian and his lady friend were washed out to sea while bathing.
+
+You sit down, and your whole body trembles. You say 'Impossible!' in a voice you barely recognise. And then, because you are who you are, you are on your feet again almost at once, thanking the sergeant and asking to be told the moment anything is found. The policemen leave visibly relieved. The professor, they agree, took the news admirably.
+Inside the house, with your back against the closed door, you know what you know: you will never see either of them again.");
+}
+
+internal static void PostIntro()
+{
+    TypeWriteLine(@"
+For three days the house holds its breath with you.
+You do no work. You eat little. You smoke through an ounce of tobacco a day and sleep badly in the armchair, because the bedroom is where you last slept as a man with a family. You have been hardened to grief for years, but grief is not the problem. If they were dead, you could mourn them. It is the not knowing that gnaws at you, the possibility sitting in every silent hour like water rising in a lock.
+
+Each morning you ring the police at Harlech. Each morning the answer is the same: the search goes on, everything that can be done is being done. When the inspector promises to telephone the moment there is news, you understand what the promise means. They are not hopeful.
+
+And so, on Saturday morning, you stop waiting.
+The suitcase comes out from under the bed and is packed in minutes - clothes, notebooks, whatever a sensible man takes to a coast he no longer trusts. The Cortina stands ready, the tank full; you could be in Llanbedr by tea-time. The prospect of action, of any kind, is a comfort, and your spirits lift for the first time in a week.
+
+The mantel clock shows eight. Morning sun reaches across the living room, catching the telephone on the side table. The police did mention that the case has been referred somewhere above their heads; if this Commander Grisedale wants a word, he will have to ring before you leave.
+The kitchen, the laboratory, the bedroom upstairs - a last morning's work before the road. You look once at the silent telephone, take a breath, and begin.");
+}
+
+    internal static string GrisedaleIncomingCall()
     {
-     TypeWriteLine(@"
-You are Cliff Davenport — marine biologist, man of science, and now, unwilling mourner.
-The letter arrived three days ago, soaked in salt and sorrow. Your nephew Ian, along with his companion Julie, has vanished along the Welsh coast, near the brooding village of Barmouth. The official story is simple, convenient: an accident, the sea taking what it always does. But you know the sea. You've charted its moods, dissected its mysteries, listened to the rhythm of its tides like a man listens to his own heartbeat. And something in the story does not ring true.
-
-There were marks—deep gouges in the sand like the dragging of claws. Whispers among the villagers of strange shapes moving in the surf at dusk. Mutilated livestock. Silence where there should be birdsong. You've read the signs, smelled the metallic tang of fear in the air.
-This is no accident.
-
-Your grief sharpens into resolve. You feel the old fire stirring—the need to understand, to hunt, to destroy what should not exist. The authorities offer platitudes and urge you to leave things be, but you've never trusted men who speak softly over sealed files.
-And so you prepare.
-
-With a satchel of field gear and a battered notebook, you board a train bound for the coastal outpost of Llanbedr, a place carved into the cliffs and haunted by tides older than memory. Locals avoid its beaches. Fishermen speak of colossal shadows moving beneath the waves. The air there tastes of brine and blood.
-You are no longer just a biologist.
-
-You are a man with nothing to lose — and monsters to fight.");
-    }
-
-    internal static void PostIntro()
-    {
-     TypeWriteLine(@"
-The living room is quiet but for the low tick of the mantel clock, each second like the measured beat of a pulse. Outside, the late afternoon dims into the cold wash of twilight. You sit in your high-backed chair, one hand resting on the armrest, the other curled loosely around a tumbler of untouched whisky. The drink is for show, mostly — a gesture to civility in the face of chaos.
-
-Grief lingers at the edge of your thoughts, a cold shadow pressing at the corners of your mind. But you do not let it in. Grief is a luxury you cannot yet afford. Instead, you turn your focus inward — cataloguing facts, weighing possibilities, mentally assembling the puzzle from scattered, blood-streaked pieces.
-You stare at the fire, not seeing it.
-
-Ian is gone. That much is certain. But the sea doesn't leave claw marks in the sand. And animals don't simply vanish without a trace. Something is wrong — unnaturally wrong. And that thought does not terrify you. It intrigues you.
-You are not a man who succumbs to hysteria. You are a man of logic, discipline, and quiet conviction. The unknown does not frighten you — it beckons.");
+        TypeWriteLine(@"
+Is this the call you have been hoping for and yet feared the most? You lift the receiver.
+'Clifford!' a deep voice at the other end of the line greets you. You recognize that voice instantly, it was that of Commander Grisedale, an old aquaintance of you.
+'I have just heard the news about Ian and Julie, I am so sorry! I know you probably are worried sick right now, and you are already thinking about driving to Llanbedr yourself, but I want to hear what you know before you travel.'
+You explain what little you have learned. Grisedale listens without interrupting You give him the address and phone number of the Llanbedr Hotel.
+'Call me when you have any news at all,' he says. 'And keep your eyes open. Reports from the coast have been difficult to explain. I will do everything in my power
+to support you, but I'm flying to Belgium tomorrow. Top level talks. Still, my secretary knows how to reach me.'
+The line clicks dead. At least now you know you have someone to call on in should the need arise.");
+        return string.Empty;
     }
 
     internal static void MilitaryArrest()
@@ -120,11 +134,9 @@ TypeWriteLine("\nEnd of Chapter One.");
 TypeWriteLine(@"
 The man behind the table asks your name, your profession, and why you were watching a restricted airfield. You tell him about Ian and Julie, and about the impossible tracks on the beach. He writes nothing down.
 
-'This is wasting both our evenings,' you say. 'I am here because my nephew vanished. If you mean to keep me, ring Sir Ronald Bradley. He is an old friend, and he will confirm who I am.'
+'This is wasting both our evenings,' you say. 'I am here because my nephew vanished. The police mentioned Commander Grisedale. Put me through to him; he can confirm why I am travelling.'
 
-The officer studies you, then gestures to the telephone. You dial the number from memory. Bradley answers on the second ring. His voice is calm, but it hardens when you explain where you are. He tells the officer to expect a call from his office, then promises to have you out before the night is over.
-
-The wait is long enough for the light beyond the wired window to fade. At last the officer returns. 'Sir Ronald confirms your account. The War Department apologises for the inconvenience.' The handcuffs come off. 'You will speak to no one about what you saw inside this fence.'
+The officer studies you, then uses the telephone to reach Grisedale through the local switchboard. The Commander's voice is clipped but unmistakable. He confirms your account and tells the officer that you are expected in Llanbedr. The wait is long enough for the light beyond the wired window to fade. At last the officer returns. 'Commander Grisedale confirms your account. You are free to go, but you will speak to no one about what you saw inside this fence.'
 
 'I saw nothing inside your fence,' you say. 'Only the outside of it.'
 
@@ -133,6 +145,7 @@ A jeep takes you back across the island and leaves you at Mrs Jones's guesthouse
 'I'm back, Mum,' you say. 'And this time I'm staying out of trouble.' You are not at all sure that you mean it.");
 
 World.World.ReleaseToHotelLounge();
+GetCharacterKnowledge().Discover(KnowledgeType.HasGrisedaleContact);
 return string.Empty;
     }
 
@@ -196,7 +209,7 @@ Breakfast comes and goes, and neither of you eats much of it. Pat turns her cup 
 She sets the cup down. 'I should be on a train by now, Cliff. Any sane person would. My mother would be on two trains.' She looks up, and there is more iron in her face than there was yesterday. 'But I'm not going. Someone has to write down what we saw, and I don't trust anyone else to get it right.'
 So you tell her the parts she did not see: the size of the prints, the numbers, the way every track led back into the water. She listens completely, without once blinking first.
 'Then we need help,' she says. 'The sort that comes with a uniform and a budget. Who do you know who isn't going to laugh at you?'
-You think of two names. One of them owes you a phone call already.");
+You think of Commander Grisedale, who called you before you left London. You have his number in your notebook.");
         }
         else
         {
@@ -219,13 +232,12 @@ Pat folds her hands on the book. 'You're going back out there, aren't you?'
     {
         AwardChapterPoints("call-grisedale", 4);
         TypeWriteLine(@"
-The number is one Ronald Bradley pressed into your hand with the words 'grumpy, but the best there is'.
 'Grisedale.' The voice is clipped, tired, and impatient with its own tiredness.
-'Commander, my name is Cliff Davenport. Professor of botany, late of London, currently of this telephone. Ronald Bradley suggested I ring you.'
-'Bradley,' Grisedale repeats, and something in the tone sharpens. 'Go on, Professor. And be quick.'
+'Commander, it's Cliff Davenport. You asked me to call when I reached Llanbedr.'
+'Yes, Professor. Go on, and be quick.'
 Quickly, and as precisely as a report, you tell him: giant crabs off Shell Island; a man taken from the beach two nights ago; tracks three feet across; the Navy's weapons meaning nothing to them; the military's interest ending where the water starts.
 There is a long silence on the line. Not the silence of disbelief, but the silence of a man doing arithmetic he does not like.
-'Sizes. Numbers. Times and tides,' he says at last, and you give him all of it. 'Half my committee will say you're a crank, Professor. The other half will say you're a crank with a good tailor. But Bradley does not waste my time, and you do not sound like a man who has been drinking.'
+'Sizes. Numbers. Times and tides,' he says at last, and you give him all of it. 'Half my committee will say you're a crank, Professor. The other half will say you're a crank with a good tailor. But you do not sound like a man who has been drinking.'
 'Then come and see for yourself.'
 'I will. I can't promise more than a few days — things are moving in Europe and my desk grows its own weather. Until then: don't get yourself killed, don't go into the water, and don't talk to the press.'
 The line clicks dead. A few days. You look out of the window at the bright, empty sea, and wonder what a few days will bring up with the tide.");

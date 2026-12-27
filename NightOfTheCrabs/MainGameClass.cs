@@ -13,6 +13,7 @@ public class MainGameClass
         "east", "e",
         "west", "w",
         "up", "u",
+        "upstairs",
         "down", "d"
     ];
 
@@ -78,6 +79,7 @@ public class MainGameClass
 
         if (GameClock.HandleCommand(userAction))
         {
+            ProcessGrisedaleIncomingCallTurn();
             CheckGrisedaleDeadline();
             return;
         }
@@ -85,6 +87,7 @@ public class MainGameClass
         _commandHandler.HandleCommand(userAction);
         if (!IsGameEnded)
             GameClock.AdvanceTurn();
+        ProcessGrisedaleIncomingCallTurn();
         CheckGrisedaleDeadline();
     }
 }

@@ -1,5 +1,7 @@
 using NightOfTheCrabs.Inventory.Items;
+using NightOfTheCrabs.Inventory.Items.House.Bedroom;
 using NightOfTheCrabs.World.House;
+using HouseTelephone = NightOfTheCrabs.Inventory.Items.House.LivingRoom.Telephone;
 using static NightOfTheCrabs.Output;
 using static NightOfTheCrabs.World.World;
 namespace NightOfTheCrabs;
@@ -11,6 +13,8 @@ public enum CommandType
     Drop,
     Move,
     Use,
+    Answer,
+    Pack,
     Examine,
     ExamineItem,
     Inventory,
@@ -50,6 +54,8 @@ public class CommandHandler
         { "drop", CommandType.Drop },
         { "put down", CommandType.Drop },
         { "use", CommandType.Use },
+        { "answer", CommandType.Answer },
+        { "pack", CommandType.Pack },
         { "examine", CommandType.ExamineItem },
         { "look", CommandType.ExamineItem },
         { "read", CommandType.ReadItem },
@@ -113,6 +119,12 @@ public class CommandHandler
                 break;
             case CommandType.Use:
                 HandleItemAction(remainingText, UseItem, "use");
+                break;
+            case CommandType.Answer:
+                HandleItemAction(remainingText, AnswerItem, "answer");
+                break;
+            case CommandType.Pack:
+                HandleItemAction(remainingText, PackItem, "pack");
                 break;
             case CommandType.Examine:
                 DescribeCurrentLocation(forceFullDescription: true);
@@ -244,6 +256,13 @@ public class CommandHandler
             return false;
         }
 
+        if (item is HouseTelephone telephone && currentLocation.LocationType == LocationType.House &&
+            IsGrisedaleCallRinging)
+        {
+            TypeWriteLine(telephone.Answer());
+            return true;
+        }
+
         if (!item.CanBePickedUp)
         {
             var reason = item.GetCantPickUpReason();
@@ -343,6 +362,28 @@ public class CommandHandler
         }
 
         TypeWriteLine(item.Use());
+    }
+
+    private void AnswerItem(Item? item)
+    {
+        if (item is HouseTelephone telephone && GetCurrentLocation()?.LocationType == LocationType.House)
+        {
+            TypeWriteLine(telephone.Answer());
+            return;
+        }
+
+        TypeWriteLine(item == null ? "That item doesn't exist." : "There is no call to answer on that item.");
+    }
+
+    private void PackItem(Item? item)
+    {
+        if (item is Suitcase suitcase)
+        {
+            TypeWriteLine(suitcase.Pack());
+            return;
+        }
+
+        TypeWriteLine(item == null ? "That item doesn't exist." : $"You can't pack the {item.Name}.");
     }
 
     private void ReadItem(Item? item)

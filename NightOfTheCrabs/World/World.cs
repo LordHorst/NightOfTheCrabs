@@ -1,9 +1,9 @@
 using NightOfTheCrabs.Inventory.Items;
-using NightOfTheCrabs.Inventory.Items.House.Garden;
 using NightOfTheCrabs.Inventory.Items.Llanbedr;
 using NightOfTheCrabs.Inventory.Items.Military;
 using NightOfTheCrabs.Inventory.Items.ShellIsland;
 using NightOfTheCrabs.World.House;
+using NightOfTheCrabs.World.House.Upstairs;
 using NightOfTheCrabs.World.Llanbedr;
 using NightOfTheCrabs.World.Llanbedr.Hotel.FirstFloor;
 using NightOfTheCrabs.World.Llanbedr.Hotel.GroundFloor;
@@ -23,14 +23,13 @@ public static class World
     public enum LocationType
     {
         House,
+        HouseBedroom,
         Outside,
         Garden,
         Kitchen,
         Underwater,
         HotelLlanbedr,
         HotelDiningRoom,
-        HotelRoomCliff,
-        HotelRoomPat,
         Laboratory,
         HotelAttic,
         HotelLounge,
@@ -55,6 +54,7 @@ public static class World
         HasTobacco = 2,
         HasTicket = 4,
         HasBackpack = 8,
+        HasPackedSuitcase = 16,
         HasInformedMilitary = 256
         // Add more requirements as needed
     }
@@ -79,6 +79,9 @@ public static class World
     private static bool _chapterThreeComplete;
     private static bool _chapterFourStarted;
     private static bool _gameEnded;
+    private static bool _incomingGrisedaleCallStarted;
+    private static bool _incomingGrisedaleCallRinging;
+    private static int _incomingGrisedaleCallTurnsRemaining;
     private static bool _grisedaleArrived;
     private static bool _bombPlanted;
     private static bool _sprayPlanReady;
@@ -97,6 +100,10 @@ public static class World
     private static readonly CharacterKnowledge CharacterKnowledge = new();
     private static readonly List<MovementRestriction> MovementRestrictions = [];
     private static readonly Dictionary<string, TravelDestination> TravelDestinations = new();
+    private static readonly DateTime GrisedaleCallTime = GameClock.CurrentTime.Date.AddHours(9);
+    private const int GrisedaleCallRingingTurns = 10;
+
+    public static bool IsGrisedaleCallRinging => _incomingGrisedaleCallRinging;
 
     private static void AddTravelDestination(TravelDestination destination)
     {
@@ -217,11 +224,15 @@ public static class World
         var kitchen = new Kitchen();
         var livingRoom = new LivingRoom();
         var laboratory = new Laboratory();
+        var bedroom = new Bedroom();
         
         // Add exits to locations
         kitchen.AddExit("south", livingRoom);
         livingRoom.AddExit("north", kitchen);
         livingRoom.AddExit("east", laboratory);
+        livingRoom.AddExit("up", bedroom);
+        livingRoom.AddExit("upstairs", bedroom);
+        bedroom.AddExit("down", livingRoom);
         laboratory.AddExit("west", livingRoom);
         livingRoom.AddTriggeredExit("west", () => TypeWriteLine(PromptForLlanbedrTravel()), "Llanbedr");
 
@@ -323,8 +334,8 @@ public static class World
         MovementRestrictions.Add(new MovementRestriction(
             WorldLocationType.London,
             WorldLocationType.Llanbedr,
-            LocationRequirements.HasPipe | LocationRequirements.HasTobacco,
-            "You can't leave the house without your pipe and tobacco."
+            LocationRequirements.HasPipe | LocationRequirements.HasTobacco | LocationRequirements.HasPackedSuitcase,
+            "Before leaving for Llanbedr, you need your pipe and tobacco and must pack your suitcase."
         ));
 
         // Add one-way restriction (can't return to house)
@@ -372,7 +383,8 @@ public static class World
         if (requirements.HasFlag(LocationRequirements.HasTobacco))
             hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.HaveTobacco);
 
-        // Add more requirement checks as needed
+        if (requirements.HasFlag(LocationRequirements.HasPackedSuitcase))
+            hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.PackedSuitcase);
 
         if (!hasRequirements)
         {
@@ -381,6 +393,44 @@ public static class World
         }
 
         return true;
+    }
+
+    public static void ProcessGrisedaleIncomingCallTurn()
+    {
+        var callJustStarted = false;
+        if (!_incomingGrisedaleCallStarted && GameClock.CurrentTime >= GrisedaleCallTime)
+        {
+            _incomingGrisedaleCallStarted = true;
+            _incomingGrisedaleCallRinging = true;
+            _incomingGrisedaleCallTurnsRemaining = GrisedaleCallRingingTurns;
+            callJustStarted = true;
+        }
+
+        if (!_incomingGrisedaleCallRinging)
+            return;
+
+        TypeWriteLine("The telephone is ringing in the living room.");
+        if (callJustStarted)
+            return;
+
+        _incomingGrisedaleCallTurnsRemaining--;
+        if (_incomingGrisedaleCallTurnsRemaining == 0)
+        {
+            _incomingGrisedaleCallRinging = false;
+            TypeWriteLine("The telephone stops ringing.");
+        }
+    }
+
+    public static string AnswerGrisedaleIncomingCall()
+    {
+        if (!_incomingGrisedaleCallRinging)
+            return "The telephone is silent.";
+
+        _incomingGrisedaleCallRinging = false;
+        _incomingGrisedaleCallTurnsRemaining = 0;
+        CharacterKnowledge.Discover(KnowledgeType.HasGrisedaleContact);
+        AwardChapterPoints("grisedale-phone-call", 3);
+        return Story.GrisedaleIncomingCall();
     }
 
     public static void MovePlayerToDetentionCell()

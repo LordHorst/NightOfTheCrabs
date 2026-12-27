@@ -16,12 +16,10 @@ public class Telephone : Item
 
     public override string Use()
     {
-        GetCharacterKnowledge().Discover(KnowledgeType.KnowsBradley);
-        if (GetCurrentLocation()?.LocationType == LocationType.House)
-            AwardChapterPoints("bradley-phone-call", 3);
-
-        return "You call your old friend Sir Ronald Bradley. He listens as you explain Ian and Julie's disappearance, then warns you that the War Department has a heavy presence on the coast. 'If they take an interest in you, Cliff, use my name. It may open a door or two.'";
+        return Answer();
     }
+
+    public string Answer() => AnswerGrisedaleIncomingCall();
 
     public override string GetLocationDescription(LocationType locationType)
     {
