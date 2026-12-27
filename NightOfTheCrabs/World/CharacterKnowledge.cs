@@ -7,9 +7,16 @@ public enum KnowledgeType
     ExaminedBookshelf,
     ReadTelegram,
     HasSeenCrabs,
-    InformedMilitary,
     HaveBinoculars,
-    KnowsBradley
+    KnowsBradley,
+    ReadCrabBook,
+    SawCrabLanding,
+    DiscussedAttackWithPat,
+    CalledGrisedale,
+    ExaminedCrabTracks,
+    ExaminedCaveAftermath,
+    PatSawCrabLanding,
+    KnowsParaquat
 }
 
 public class CharacterKnowledge

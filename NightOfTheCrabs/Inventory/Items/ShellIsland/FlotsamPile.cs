@@ -14,7 +14,11 @@ public class FlotsamPile : Item
 
     public override string Examine()
     {
-        AwardChapterPoints("examine-flotsam", 1);
+        if (IsChapterThreeStarted)
+            AwardChapterPoints("examine-morning-flotsam", 3);
+        else
+            AwardChapterPoints("examine-flotsam", 1);
+
         return "Sorted with a care that would not shame a museum. Among the bottles and rope you notice a child's shoe, a ship's lantern with the glass cracked, and a wooden crate stamped with a foreign port name and a date from before the war.";
     }
 

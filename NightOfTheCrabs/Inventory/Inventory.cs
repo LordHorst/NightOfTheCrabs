@@ -46,7 +46,7 @@ public class Inventory
         }
         catch (NullReferenceException ex)
         {
-            Console.WriteLine(ex);
+            TypeWriteLine(ex.ToString());
             return null;
         }
     }

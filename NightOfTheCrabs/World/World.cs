@@ -1,5 +1,8 @@
 using NightOfTheCrabs.Inventory.Items;
+using NightOfTheCrabs.Inventory.Items.House.Garden;
 using NightOfTheCrabs.Inventory.Items.Llanbedr;
+using NightOfTheCrabs.Inventory.Items.Military;
+using NightOfTheCrabs.Inventory.Items.ShellIsland;
 using NightOfTheCrabs.World.House;
 using NightOfTheCrabs.World.Llanbedr;
 using NightOfTheCrabs.World.Llanbedr.Hotel.FirstFloor;
@@ -39,7 +42,10 @@ public static class World
         DetentionCell,
         InterrogationRoom,
         Cave,
-        Waterline
+        Waterline,
+        VillageShop,
+        UnderwaterCave,
+        Quay
     }
     [Flags]
     public enum LocationRequirements
@@ -57,14 +63,36 @@ public static class World
     private static Location? _detentionCell;
     private static Location? _interrogationRoom;
     private static Location? _hotelLounge;
+    private static Location? _beach;
+    private static Location? _caveMorning;
+    private static Location? _waterline;
+    private static Location? _underwaterCave;
+    private static Location? _villageShop;
+    private static Location? _quay;
+    private static Location? _policeStation;
     private static PatBenson? _pat;
+    private static CommanderGrisedale? _commander;
     private static bool _patFollows;
     private static bool _chapterOneComplete;
     private static bool _chapterTwoComplete;
+    private static bool _chapterThreeStarted;
+    private static bool _chapterThreeComplete;
+    private static bool _chapterFourStarted;
+    private static bool _gameEnded;
+    private static bool _grisedaleArrived;
+    private static bool _bombPlanted;
+    private static bool _sprayPlanReady;
+    private static bool _coastOverrunPending;
+    private static bool _paraquatAvailableAtArrival;
+    private static DateTime? _grisedaleDeadline;
+    private static int _chapterFourScore;
     private static int _chapterOneScore;
     private static int _chapterTwoScore;
+    private static int _chapterThreeScore;
     private static readonly HashSet<string> AwardedScoreEvents = [];
     private static bool _awaitingLlanbedrConfirmation;
+    private static bool _awaitingHomeConfirmation;
+    private static bool _confirmingHomeTravel;
     private static readonly Inventory.Inventory Inventory = new();
     private static readonly CharacterKnowledge CharacterKnowledge = new();
     private static readonly List<MovementRestriction> MovementRestrictions = [];
@@ -89,11 +117,14 @@ public static class World
     }
     internal static bool RemoveFromInventory(Item item)
     {
-        return GetInventory() != null && GetInventory().RemoveItem(item.Name);
+        if (GetInventory().RemoveItem(item.Name))
+            return true;
+
+        return false;
     }
     public static bool TryTravelTo(string destination)
     {
-        if (!TravelDestinations.TryGetValue(destination.ToLower(), out var travelDest))
+        if (!TravelDestinations.TryGetValue(destination.ToLowerInvariant(), out var travelDest))
         {
             return false;
         }
@@ -103,6 +134,7 @@ public static class World
             return false;
         }
 
+        GameClock.Advance(travelDest.TravelDuration);
         TypeWriteLine(travelDest.TravelMessage);
         var previousLocation = _currentLocation;
         SetCurrentLocation(destination);
@@ -125,6 +157,34 @@ public static class World
 
     public static bool HandleTravelConfirmation(string response)
     {
+        if (_awaitingHomeConfirmation)
+        {
+            if (response.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _awaitingHomeConfirmation = false;
+                _confirmingHomeTravel = true;
+                try
+                {
+                    TryTravelTo("home");
+                }
+                finally
+                {
+                    _confirmingHomeTravel = false;
+                }
+            }
+            else if (response.Equals("no", StringComparison.OrdinalIgnoreCase))
+            {
+                _awaitingHomeConfirmation = false;
+                TypeWriteLine("You cannot bear the thought of abandoning the mystery. You decide to stay.");
+            }
+            else
+            {
+                TypeWriteLine("Please answer Yes or No.");
+            }
+
+            return true;
+        }
+
         if (!_awaitingLlanbedrConfirmation)
             return false;
 
@@ -174,7 +234,8 @@ public static class World
             ["house", "go home", "return home"],
             WorldLocationType.London,
             livingRoom,
-            "The mysteries of Llanbedr still weigh heavily on your mind. You still decide you have done what you could. You return home."
+            "The mysteries of Llanbedr still weigh heavily on your mind. You still decide you have done what you could. You return home.",
+            TimeSpan.FromHours(4)
         ));
         // Add movement restrictions
         InitializeMovementRestrictions();
@@ -202,6 +263,16 @@ public static class World
         _hotelLounge = lounge;
         var cave = new Cave();
         var waterline = new Waterline();
+        _beach = beach;
+        _waterline = waterline;
+        var underwaterCave = new UnderwaterCave();
+        _underwaterCave = underwaterCave;
+        _villageShop = new VillageShop();
+        _quay = new Quay();
+        _policeStation = policeStation;
+        _commander = new CommanderGrisedale();
+        _caveMorning = new CaveMorning();
+        lounge.AddItem(new HotelTelephone());
 
         hotel.AddExit("north", common);
         common.AddExit("south", hotel);
@@ -241,7 +312,8 @@ public static class World
             ["hotel", "go llanbedr", "go hotel"],
             WorldLocationType.Llanbedr,
             hotel,
-            "After a long journey in your car, you arrive at the Llanbedr Hotel. The salty breeze carries whispers of something unnatural."
+            "After a long journey in your car, you arrive at the Llanbedr Hotel. The salty breeze carries whispers of something unnatural.",
+            TimeSpan.FromHours(4)
         ));
     }
 
@@ -279,16 +351,11 @@ public static class World
         if (restriction == null)
             return true;
 
-        if (restriction.ConfirmationRequired)
+        if (restriction.ConfirmationRequired && !_confirmingHomeTravel)
         {
-            TypeWriteLine("You have not yet solved the mystery. Do you really want to go home? (Y/N)");
-            var res = Console.ReadKey();
-            Console.WriteLine();
-            if (res.Key != ConsoleKey.Y)
-            {
-                TypeWriteLine("You cannot bear the thought of not solving this mystery. You decide to stay.");
-                return false;
-            }
+            _awaitingHomeConfirmation = true;
+            TypeWriteLine("You have not yet solved the mystery. Do you really want to go home? (Yes/No)");
+            return false;
         }
 
         // Check if all required items/conditions are met
@@ -376,33 +443,96 @@ public static class World
     }
 
     public static bool IsChapterTwoComplete => _chapterTwoComplete;
+    public static bool IsChapterThreeStarted => _chapterThreeStarted;
+
+    public static void BeginChapterThree()
+    {
+        if (_coastOverrunPending)
+        {
+            _coastOverrunPending = false;
+            GameClock.Advance(TimeSpan.FromHours(8));
+            _gameEnded = true;
+            Story.CoastOverrunEnding();
+            return;
+        }
+
+        if (!_chapterTwoComplete)
+        {
+            TypeWriteLine("It is not time to sleep yet.");
+            return;
+        }
+
+        if (_chapterThreeStarted)
+        {
+            TypeWriteLine("Morning has already come.");
+            return;
+        }
+
+        if (_hotelLounge == null || _beach == null || _caveMorning == null || _waterline == null)
+            throw new InvalidOperationException("Chapter Three locations have not been initialized.");
+
+        _chapterThreeStarted = true;
+        GameClock.Advance(TimeSpan.FromHours(12));
+        if (CharacterKnowledge.HasDiscovered(KnowledgeType.CalledGrisedale))
+            StartGrisedaleCountdown();
+        var wasWithPat = IsPatAtCurrentLocation;
+        _waterline.RemoveItem("Sea");
+
+        _beach.AddExit("west", _caveMorning);
+        _caveMorning.AddExit("east", _beach);
+        _waterline.AddExit("north", _caveMorning);
+        _caveMorning.AddExit("south", _waterline);
+        _waterline.AddItem(new CrabTracks());
+
+        if (wasWithPat && _pat != null && _currentLocation != null)
+        {
+            _currentLocation.RemoveItem(_pat.Name);
+            _hotelLounge.AddItem(_pat);
+        }
+
+        _currentLocation = _hotelLounge;
+        _policeStation?.AddExit("east", _villageShop);
+        _villageShop?.AddExit("west", _policeStation);
+        TypeWriteLine(Story.ChapterThreeIntro());
+        _currentLocation.DescribeLocation();
+    }
 
     public static void AwardChapterPoints(string eventKey, int points)
     {
-        if (points <= 0 || !AwardedScoreEvents.Add(eventKey))
+        if (points <= 0 || AwardedScoreEvents.Contains(eventKey))
             return;
 
+        int awardedPoints;
         if (!_chapterOneComplete)
         {
-            var awardedPoints = Math.Min(points, 25 - _chapterOneScore);
+            awardedPoints = Math.Min(points, 25 - _chapterOneScore);
             _chapterOneScore += awardedPoints;
-            WritePointsAwarded(awardedPoints);
         }
         else if (!_chapterTwoComplete)
         {
-            var awardedPoints = Math.Min(points, 25 - _chapterTwoScore);
+            awardedPoints = Math.Min(points, 25 - _chapterTwoScore);
             _chapterTwoScore += awardedPoints;
-            WritePointsAwarded(awardedPoints);
         }
-    }
-
-    private static void WritePointsAwarded(int points)
-    {
-        if (points == 0)
+        else if (_chapterThreeStarted)
+        {
+            if (!_chapterThreeComplete)
+            {
+                awardedPoints = Math.Min(points, 25 - _chapterThreeScore);
+                _chapterThreeScore += awardedPoints;
+            }
+            else if (_chapterFourStarted)
+            {
+                awardedPoints = Math.Min(points, 25 - _chapterFourScore);
+                _chapterFourScore += awardedPoints;
+            }
+            else
+                return;
+        }
+        else
             return;
 
-        var unit = points == 1 ? "point" : "points";
-        TypeWriteLine($"You gain {points} {unit}.");
+        AwardedScoreEvents.Add(eventKey);
+        Output.QueuePointsAwarded(awardedPoints);
     }
 
     public static string GetScoreSummary()
@@ -410,11 +540,16 @@ public static class World
 #if DEBUG
         var chapterOneStatus = _chapterOneComplete ? "complete" : "in progress";
         var chapterTwoStatus = _chapterTwoComplete ? "complete" : "in progress";
-        return $"Total score: {_chapterOneScore + _chapterTwoScore}/50{Environment.NewLine}" +
+        var chapterThreeStatus = _chapterThreeComplete ? "complete" :
+            _chapterThreeStarted ? "in progress" : "not started";
+        var chapterFourStatus = _chapterFourStarted ? _gameEnded ? "complete" : "in progress" : "not started";
+        return $"Total score: {_chapterOneScore + _chapterTwoScore + _chapterThreeScore + _chapterFourScore}/100{Environment.NewLine}" +
                $"Chapter One: {_chapterOneScore}/25 ({chapterOneStatus}){Environment.NewLine}" +
-               $"Chapter Two: {_chapterTwoScore}/25 ({chapterTwoStatus})";
+               $"Chapter Two: {_chapterTwoScore}/25 ({chapterTwoStatus}){Environment.NewLine}" +
+               $"Chapter Three: {_chapterThreeScore}/25 ({chapterThreeStatus}){Environment.NewLine}" +
+               $"Chapter Four: {_chapterFourScore}/25 ({chapterFourStatus})";
 #else
-        return $"Total score: {_chapterOneScore + _chapterTwoScore}/50";
+        return $"Total score: {_chapterOneScore + _chapterTwoScore + _chapterThreeScore + _chapterFourScore}/100";
 #endif
     }
 
@@ -446,6 +581,13 @@ public static class World
             
             if (!CanMove(_currentLocation.WorldLocationType, newLocation.WorldLocationType))
                 return false;
+
+            if (newLocation.LocationType == LocationType.UnderwaterCave &&
+                !Inventory.HasItem("Diving Kit"))
+            {
+                TypeWriteLine("You need the diving kit before you can enter the underwater cave.");
+                return false;
+            }
 
             var previousLocation = _currentLocation;
             _currentLocation = newLocation;
@@ -502,4 +644,93 @@ public static class World
     }
     
     public static CharacterKnowledge GetCharacterKnowledge() => CharacterKnowledge;
+
+    public static bool IsChapterFourStarted => _chapterFourStarted;
+    public static bool IsGameEnded => _gameEnded;
+    public static bool IsBombPlanted => _bombPlanted;
+    public static bool IsSprayPlanReady => _sprayPlanReady;
+    public static bool HasParaquatPlan => _paraquatAvailableAtArrival;
+
+    public static void StartGrisedaleCountdown()
+    {
+        if (!_chapterThreeStarted || _grisedaleDeadline.HasValue)
+            return;
+
+        _grisedaleDeadline = GameClock.CurrentTime.AddDays(3);
+    }
+
+    public static void CheckGrisedaleDeadline()
+    {
+        if (_gameEnded || _grisedaleArrived || !_grisedaleDeadline.HasValue ||
+            GameClock.CurrentTime < _grisedaleDeadline.Value)
+            return;
+
+        _grisedaleArrived = true;
+        _chapterThreeComplete = true;
+        TypeWriteLine($"Chapter Three score: {_chapterThreeScore}/25.");
+
+        if (!CharacterKnowledge.HasDiscovered(KnowledgeType.ReadCrabBook) ||
+            !CharacterKnowledge.HasDiscovered(KnowledgeType.ExaminedCrabTracks) ||
+            !CharacterKnowledge.HasDiscovered(KnowledgeType.ExaminedCaveAftermath))
+        {
+            _gameEnded = true;
+            Story.GameOverSourceNotFound();
+            return;
+        }
+
+        BeginChapterFour();
+    }
+
+    private static void BeginChapterFour()
+    {
+        if (_chapterFourStarted || _hotelLounge == null || _waterline == null ||
+            _underwaterCave == null || _commander == null)
+            return;
+
+        _chapterFourStarted = true;
+        TypeWriteLine("\nChapter Three ends. Chapter Four begins.");
+        _paraquatAvailableAtArrival = CharacterKnowledge.HasDiscovered(KnowledgeType.KnowsParaquat);
+        Inventory.AddItem(new DivingKit());
+        Inventory.AddItem(new ExplosiveCharge());
+        _hotelLounge.AddItem(_commander);
+        _waterline.AddExit("down", _underwaterCave);
+        _underwaterCave.AddExit("up", _waterline);
+        _currentLocation = _hotelLounge;
+
+        AwardChapterPoints("grisedale-arrives", 3);
+        TypeWriteLine("Commander Grisedale has arrived. He issues you a diving kit and an explosive charge, and asks you to find the source of the crabs before nightfall.");
+        _currentLocation.DescribeLocation();
+    }
+
+    public static void StartNightAttack()
+    {
+        if (!_chapterFourStarted || _bombPlanted || _hotelLounge == null || _currentLocation == null)
+            return;
+
+        _bombPlanted = true;
+        Inventory.RemoveItem("Explosive Charge");
+        GameClock.Advance(TimeSpan.FromHours(10));
+        _currentLocation = _hotelLounge;
+        TypeWriteLine("You surface at the quay. Grisedale is waiting at the hotel lounge as the first reports of movement reach the village.");
+        _currentLocation.DescribeLocation();
+    }
+
+    public static void PrepareSprayRun()
+    {
+        if (!_bombPlanted || _quay == null || _villageShop == null || _sprayPlanReady)
+            return;
+
+        _sprayPlanReady = true;
+        _villageShop.AddExit("south", _quay);
+        _quay.AddExit("north", _villageShop);
+        _quay.AddItem(new CropSprayer());
+        TypeWriteLine("The crop-sprayer is ready at the quay. Go there and use it to start the run.");
+    }
+
+    public static void MarkCoastOverrunPending() => _coastOverrunPending = true;
+
+    public static void EndGame()
+    {
+        _gameEnded = true;
+    }
 }

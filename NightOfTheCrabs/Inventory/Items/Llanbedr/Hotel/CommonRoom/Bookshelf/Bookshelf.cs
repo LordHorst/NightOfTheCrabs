@@ -35,6 +35,7 @@ A small wooden plaque above the shelf reads in neat hand-painted letters:
             if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.HasSeenCrabs))
             {
                 GetCharacterKnowledge().Discover(KnowledgeType.ExaminedBookshelf);
+                AwardChapterPoints("examine-crab-bookshelf", 2);
                 TypeWriteLine("You examine the bookshelf carefully. Among the various marine biology texts, " +
                               "a particular book about crabs catches your attention.");    
             }

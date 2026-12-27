@@ -19,6 +19,8 @@ public enum CommandType
     EatItem,
     FollowPat,
     LeavePat,
+    TalkToItem,
+    BeginChapterThree,
     Score,
     Unknown
 }
@@ -36,7 +38,9 @@ public class CommandHandler
         { "inv", CommandType.Inventory },
         { "i", CommandType.Inventory },
         { "list", CommandType.Inventory },
-        { "score", CommandType.Score }
+        { "score", CommandType.Score },
+        { "sleep", CommandType.BeginChapterThree },
+        { "wait until morning", CommandType.BeginChapterThree }
     };
 
     private static readonly Dictionary<string, CommandType> PrefixCommands = new(StringComparer.OrdinalIgnoreCase)
@@ -51,6 +55,8 @@ public class CommandHandler
         { "read", CommandType.ReadItem },
         { "drink", CommandType.DrinkItem },
         { "eat", CommandType.EatItem },
+        { "talk", CommandType.TalkToItem },
+        { "tell", CommandType.TalkToItem },
         { "pat follow", CommandType.FollowPat },
         { "pat stay", CommandType.LeavePat }
     };
@@ -66,7 +72,14 @@ public class CommandHandler
     public void HandleCommand(string userAction)
     {
         var normalizedInput = userAction.ToLower().Trim();
-        if (IsChapterTwoComplete && normalizedInput is not ("quit" or "exit"))
+        if (IsGameEnded && normalizedInput is not ("quit" or "exit" or "score"))
+        {
+            TypeWriteLine("The story has ended.");
+            return;
+        }
+
+        if (IsChapterTwoComplete && !IsChapterThreeStarted &&
+            normalizedInput is not ("quit" or "exit" or "score" or "sleep" or "wait until morning"))
         {
             TypeWriteLine("Chapter Two has ended.");
             return;
@@ -78,7 +91,7 @@ public class CommandHandler
 #if DEBUG
         if (normalizedInput.Equals("cl"))
         {
-            Console.WriteLine(GetCurrentLocationDebug());
+            TypeWriteLine(GetCurrentLocationDebug());
             return;
         }
 #endif
@@ -110,9 +123,7 @@ public class CommandHandler
                     "examine");
                 break;
             case CommandType.ReadItem:
-                HandleItemAction(remainingText,
-                    item => TypeWriteLine(item?.Read() ?? "I found no item to read."),
-                    "read");
+                HandleItemAction(remainingText, ReadItem, "read");
                 break;
             case CommandType.DrinkItem:
                 HandleItemAction(remainingText, DrinkItem, "drink");
@@ -125,6 +136,15 @@ public class CommandHandler
                 break;
             case CommandType.LeavePat:
                 LeavePatHere();
+                break;
+            case CommandType.TalkToItem:
+                var target = remainingText.Equals("attack", StringComparison.OrdinalIgnoreCase)
+                    ? "pat"
+                    : remainingText;
+                HandleItemAction(target, UseItem, "talk to");
+                break;
+            case CommandType.BeginChapterThree:
+                BeginChapterThree();
                 break;
             case CommandType.Score:
                 TypeWriteLine(GetScoreSummary());
@@ -178,8 +198,7 @@ public class CommandHandler
 
     private static void HandleExit()
     {
-        Console.WriteLine("Goodbye!");
-        Environment.Exit(0);
+        RequestExit();
     }
 
     private void HandleMoveCommand(string input)
@@ -317,7 +336,30 @@ public class CommandHandler
             return;
         }
 
+        if (GetCurrentLocation() is { } currentLocation && !item.IsAllowedAt(currentLocation.LocationType))
+        {
+            TypeWriteLine($"You can't use the {item.Name} here.");
+            return;
+        }
+
         TypeWriteLine(item.Use());
+    }
+
+    private void ReadItem(Item? item)
+    {
+        if (item == null)
+        {
+            TypeWriteLine("I found no item to read.");
+            return;
+        }
+
+        if (GetCurrentLocation() is { } currentLocation && !item.IsAllowedAt(currentLocation.LocationType))
+        {
+            TypeWriteLine($"You can't read the {item.Name} here.");
+            return;
+        }
+
+        TypeWriteLine(item.Read());
     }
 
     private void DrinkItem(Item? item)

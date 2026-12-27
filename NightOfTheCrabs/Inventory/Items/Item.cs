@@ -72,7 +72,7 @@ public class Item
             if (!CanBeUsed)
                 return $"You can't use the {Name}.";
 
-            if (DisallowedLocations.Contains(locationType) || AllowedLocations.Count > 0 && !AllowedLocations.Contains(locationType))
+            if (!IsAllowedAt(locationType))
                 return $"You can't use the {Name} here.";
         }
 
@@ -96,7 +96,7 @@ public class Item
             if (!CanBeRead)
                 return $"You can't read the {Name}.";
 
-            if (DisallowedLocations.Contains(locationType) || AllowedLocations.Count > 0 && !AllowedLocations.Contains(locationType))
+            if (!IsAllowedAt(locationType))
                 return $"You can't red the {Name} here.";
         }
 
@@ -125,6 +125,17 @@ public class Item
     {
         DisallowedLocations.Clear();
         DisallowedLocations.AddRange(locations);
+    }
+
+    internal bool IsAllowedAt(LocationType locationType)
+    {
+        var underwaterCaveCountsAsUnderwater = locationType == LocationType.UnderwaterCave;
+        if (DisallowedLocations.Contains(locationType) ||
+            underwaterCaveCountsAsUnderwater && DisallowedLocations.Contains(LocationType.Underwater))
+            return false;
+
+        return AllowedLocations.Count == 0 || AllowedLocations.Contains(locationType) ||
+               underwaterCaveCountsAsUnderwater && AllowedLocations.Contains(LocationType.Underwater);
     }
 
     public virtual string GetLocationDescription(LocationType locationType)

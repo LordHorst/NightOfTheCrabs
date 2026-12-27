@@ -16,7 +16,7 @@ public class Pipe : Item
     public override string Use()
     {
         var currentLocation = GetCurrentLocation();
-        if (GetInventory() != null && (!GetInventory().HasItem("tobacco"))!)
+        if ((!GetInventory().HasItem("tobacco"))!)
             TypeWriteLine("You really want to smoke your pipe, but you are missing a vital ingredient. You are out of tobacco!");
         else if (currentLocation != null && DisallowedLocations.Contains(currentLocation.LocationType))
             TypeWriteLine(

@@ -1,4 +1,5 @@
 using NightOfTheCrabs.Inventory.Items.House.Laboratory;
+using NightOfTheCrabs.Inventory.Items.House.Garden;
 using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.World.House;
@@ -16,5 +17,6 @@ At least, it used to be.",
         AddItem(new Camera());
         AddItem(new Microscope());
         AddItem(new SpecimenTank());
+        AddItem(new WeedkillerCan());
     }
 }

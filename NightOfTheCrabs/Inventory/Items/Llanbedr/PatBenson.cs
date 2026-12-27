@@ -1,3 +1,4 @@
+using NightOfTheCrabs.World;
 using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.Llanbedr;
@@ -22,6 +23,9 @@ public class PatBenson : Item
     {
         if (GetCurrentLocation()?.LocationType != LocationType.HotelLounge)
             return "Pat isn't here.";
+
+        if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.SawCrabLanding))
+            return Story.TalkToPatAfterAttack();
 
         AwardChapterPoints("talk-to-pat", 2);
         return "You tell her as much of it as you can put into words: the letter, the empty car, the sea that gives nothing back. She listens without once looking at her book. 'Then show me the beach, Professor,' she says, marking her page with a receipt. 'Before it gets dark. I've had enough of ceilings this year.'";

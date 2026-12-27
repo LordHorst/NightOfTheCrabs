@@ -9,7 +9,7 @@ public class Knife : Item
         : base("Knife", "A sharp kitchen knife. Be careful with it!")
     {
         CanBeUsed = true;
-        SetAllowedLocations(NightOfTheCrabs.World.World.LocationType.Kitchen);
+        SetAllowedLocations(LocationType.Kitchen);
     }
 
     public override string Use()

@@ -14,7 +14,7 @@ public abstract class Location
     /// DO NOT use this outside of this class!
     /// Using Items.Add in a Location class will break the game!
     /// </summary>
-    protected readonly List<Item>? Items;
+    private readonly List<Item>? Items;
     private readonly Dictionary<string, Location?> _exits;
     private readonly Dictionary<string, string> _exitDescriptions = [];
     private readonly Dictionary<string, Action> _exitActions = [];
@@ -66,27 +66,26 @@ public abstract class Location
 
     public void AddItem(Item item)
     {
-        //item.SetWorld();
-        Items.Add(item);
+        Items?.Add(item);
     }
 
     public Item? RemoveItem(string itemName)
     {
-        var item = Items.FirstOrDefault(i => i.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase));
+        var item = Items?.FirstOrDefault(i => i.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase));
         if (item != null)
-            Items.Remove(item);
+            Items?.Remove(item);
 
         return item;
     }
 
     public bool HasItem(string itemName)
     {
-        return Items.Any(i => i.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase));
+        return Items != null && Items.Any(i => i.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase));
     }
 
     public Location? GetExit(string direction)
     {
-        return _exits.GetValueOrDefault(direction.ToLower());
+        return _exits.GetValueOrDefault(direction.ToLowerInvariant());
     }
 
     public void DescribeLocation(bool forceFullDescription = false)
@@ -98,15 +97,16 @@ public abstract class Location
             _hasBeenVisited = true;
         }
         
-        if (Items.Count != 0)
+        if (Items?.Count != 0)
         {
             TypeWriteLine("\nYou can see:");
-            foreach (var item in Items.ToList())
-            {
-                var locDesc = item.GetLocationDescription(LocationType);
-                if(!string.IsNullOrWhiteSpace(locDesc))
-                    TypeWriteLine($"- {locDesc}");
-            }
+            if (Items != null)
+                foreach (var item in Items.ToList())
+                {
+                    var locDesc = item.GetLocationDescription(LocationType);
+                    if (!string.IsNullOrWhiteSpace(locDesc))
+                        TypeWriteLine($"- {locDesc}");
+                }
         }
 
         if (_exits.Count != 0)
@@ -130,16 +130,23 @@ public abstract class Location
             LocationType.House => $"You put the {itemName} on the table",
             LocationType.Garden => $"You put the {itemName} on the garden bench",
             LocationType.Outside => $"You put the {itemName} on the ground",
-            LocationType.Underwater => $"You release the {itemName} into the water",
+            LocationType.Underwater or LocationType.UnderwaterCave => $"You release the {itemName} into the water",
             _ => $"You drop the {itemName}"
         };
     }
 
     public Item? GetItem(string possItem)
     {
-        var itemPresent =
-            Items.FirstOrDefault(i => i != null && (i.Name.Equals(possItem, StringComparison.OrdinalIgnoreCase) || i.AlternateNames != null && (bool)i.AlternateNames?.Contains(possItem)));
-        return itemPresent ?? null;
+        if (Items != null)
+        {
+            var itemPresent =
+                Items.FirstOrDefault(i => i.Name.Equals(possItem, StringComparison.OrdinalIgnoreCase)
+                                          || i.AlternateNames != null
+                                          && i.AlternateNames.Contains(possItem)
+                );
+            return itemPresent ?? null;
+        }
+        return null;
     }
 
     public List<Item>? GetItem()

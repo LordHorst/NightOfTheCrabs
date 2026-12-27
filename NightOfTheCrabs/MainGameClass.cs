@@ -27,19 +27,30 @@ public class MainGameClass
         InitializeMovementRestrictions();
     }
 
-    public void StartGame()
+    public void StartGame(bool consoleMode = false)
     {
-#if !DEBUG
-        Story.TitleSequence();
-        Console.ReadLine();
-        Story.IntroText();
-        Console.ReadLine();
-        Story.PostIntro();
-        Console.ReadLine();
-#endif
+        if (consoleMode)
+        {
+            Story.TitleSequence();
+            Console.ReadLine();
+            Story.IntroText();
+            Console.ReadLine();
+            Story.PostIntro();
+            Console.ReadLine();
+        }
+        else
+        {
+            Story.TitleSequence();
+            Story.IntroText();
+            Story.PostIntro();
+        }
+
         // Force full description of starting location
         DescribeCurrentLocation(forceFullDescription: true);
         TypeWriteLine("What do you do?");
+        if (!consoleMode)
+            return;
+
         while (!_gameBeat)
         {
             TypeWrite("? ");
@@ -50,9 +61,30 @@ public class MainGameClass
                 TypeWriteLine("Something went wrong here, I'm sorry!");
                 break;
             }
-            _commandHandler.HandleCommand(userAction);
+            ProcessPlayerAction(userAction);
         }
 
         TypeWriteLine(_gameBeat ? "You beat the game!" : "You lost.");
+    }
+
+    public void ProcessPlayerAction(string userAction)
+    {
+        var normalizedInput = userAction.Trim().ToLowerInvariant();
+        if (IsGameEnded && normalizedInput is not ("quit" or "exit" or "score"))
+        {
+            TypeWriteLine("The story has ended.");
+            return;
+        }
+
+        if (GameClock.HandleCommand(userAction))
+        {
+            CheckGrisedaleDeadline();
+            return;
+        }
+
+        _commandHandler.HandleCommand(userAction);
+        if (!IsGameEnded)
+            GameClock.AdvanceTurn();
+        CheckGrisedaleDeadline();
     }
 }
