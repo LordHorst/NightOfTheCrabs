@@ -1,5 +1,6 @@
 using NightOfTheCrabs.World;
 using static NightOfTheCrabs.Output;
+using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items;
 
@@ -10,10 +11,12 @@ public class Item
     public string Description { get; protected set; }
     public bool CanBePickedUp { get; protected set; }
     internal bool CanBeUsed { get; init; }
-    protected List<World.World.LocationType> AllowedLocations { get; } = [];
-    protected List<World.World.LocationType> DisallowedLocations { get; } = [];
+    public bool CanBeRead { get; protected set; }
+    public bool CanBeDrunk { get; protected set; }
+    public bool CanBeEaten { get; protected set; }
+    protected List<LocationType> AllowedLocations { get; } = [];
+    protected List<LocationType> DisallowedLocations { get; } = [];
     internal bool RemoveAfterUse { get; init; }
-    protected World.World? World;
     private KnowledgeType? AssociatedKnowledge { get; }
     private string? CantPickupMessage { get; }
 
@@ -21,20 +24,26 @@ public class Item
         string description,
         string[]? alternateNames = null,
         bool canBePickedUp = true,
+        bool canBeRead = false,
         KnowledgeType? associatedKnowledge = null,
-        string? cantPickupMessage = null)
+        string? cantPickupMessage = null,
+        bool canBeDrunk = false,
+        bool canBeEaten = false)
     {
         Name = name;
         Description = description;
         AlternateNames = alternateNames;
         CanBePickedUp = canBePickedUp;
+        CanBeRead = canBeRead;
+        CanBeDrunk = canBeDrunk;
+        CanBeEaten = canBeEaten;
         AssociatedKnowledge = associatedKnowledge;
         CantPickupMessage = cantPickupMessage;
     }
 
-    protected bool Init()
+    protected static bool Init()
     {
-        if (World?.GetInventory() == null)
+        if (GetInventory() == null)
         {
             TypeWriteLine("Error: Inventory not properly initialized");
             return false;
@@ -43,18 +52,9 @@ public class Item
         return true;
     }
 
-    /// <summary>
-    /// Because of design error, we _need_ to set World to the world object, or else the whole game breaks.
-    /// </summary>
-    /// <param name="world"></param>
-    public void SetWorld(World.World? world)
-    {
-        World = world;
-    }
-
     protected bool RemoveFromInventory()
     {
-        return World?.GetInventory() != null && World.GetInventory().RemoveItem(Name);
+        return GetInventory() != null && GetInventory().RemoveItem(Name);
     }
 
     public virtual string Examine()
@@ -64,10 +64,7 @@ public class Item
 
     public virtual string Use()
     {
-        if (World == null)
-            return "Error: Item not properly initialized";
-
-        var currentLocation = World.GetCurrentLocation();
+        var currentLocation = GetCurrentLocation();
         if (currentLocation != null)
         {
             var locationType = currentLocation.LocationType;
@@ -89,19 +86,48 @@ public class Item
         return result;
     }
 
-    protected void SetAllowedLocations(params World.World.LocationType[] locations)
+    public virtual string Read()
+    {
+        var currentLocation = GetCurrentLocation();
+        if (currentLocation != null)
+        {
+            var locationType = currentLocation.LocationType;
+
+            if (!CanBeRead)
+                return $"You can't read the {Name}.";
+
+            if (DisallowedLocations.Contains(locationType) || AllowedLocations.Count > 0 && !AllowedLocations.Contains(locationType))
+                return $"You can't red the {Name} here.";
+        }
+
+        var result = $"You use the {Name}.";
+        
+        return result;
+    }
+
+    public virtual string Drink()
+    {
+        return CanBeDrunk ? $"You drink the {Name}." : "You can't drink that";
+    }
+
+    public virtual string Eat()
+    {
+        return CanBeEaten ? $"You eat the {Name}." : "You can't eat that";
+    }
+
+    protected void SetAllowedLocations(params LocationType[] locations)
     {
         AllowedLocations.Clear();
         AllowedLocations.AddRange(locations);
     }
 
-    protected void SetDisallowedLocations(params World.World.LocationType[] locations)
+    protected void SetDisallowedLocations(params LocationType[] locations)
     {
         DisallowedLocations.Clear();
         DisallowedLocations.AddRange(locations);
     }
 
-    public virtual string GetLocationDescription(World.World.LocationType locationType)
+    public virtual string GetLocationDescription(LocationType locationType)
     {
         // Default implementation just returns the item name
         return Name;
@@ -114,17 +140,17 @@ public class Item
 
     public void OnPickUp()
     {
-        if (AssociatedKnowledge.HasValue && World?.GetCharacterKnowledge() != null)
+        if (AssociatedKnowledge.HasValue && GetCharacterKnowledge() != null)
         {
-            World.GetCharacterKnowledge().Discover(AssociatedKnowledge.Value);
+            GetCharacterKnowledge().Discover(AssociatedKnowledge.Value);
         }
     }
 
     public void OnDrop()
     {
-        if (AssociatedKnowledge.HasValue && World?.GetCharacterKnowledge() != null)
+        if (AssociatedKnowledge.HasValue && GetCharacterKnowledge() != null)
         {
-            World.GetCharacterKnowledge().Lost(AssociatedKnowledge.Value);
+            GetCharacterKnowledge().Lost(AssociatedKnowledge.Value);
         }
     }
 }

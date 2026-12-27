@@ -1,5 +1,4 @@
-using static NightOfTheCrabs.Output;
-
+using static NightOfTheCrabs.World.World;
 namespace NightOfTheCrabs.Inventory.Items.House.LivingRoom;
 
 public class WhiskeyGlass : Item
@@ -7,40 +6,35 @@ public class WhiskeyGlass : Item
     private bool _isFull = true;
 
     public WhiskeyGlass()
-        : base("Whiskey Glass", "A whiskey glass. It is full.", alternateNames: ["whiskey", "glass"])
+        : base("Whiskey Glass", "A whiskey glass. It is full.", alternateNames: ["whiskey", "glass"], canBeDrunk: true)
     {
         CanBeUsed = true;
-        SetDisallowedLocations(NightOfTheCrabs.World.World.LocationType.Underwater);
+        SetDisallowedLocations(LocationType.Underwater);
     }
 
-    public override string Use()
+    public override string Drink()
     {
         if (!Init())
             return "";
 
         if (_isFull)
         {
-            var currentLocation = World?.GetCurrentLocation();
-            if (World?.GetInventory() != null && !World.GetInventory().HasItem("tobacco"))
-                TypeWriteLine(
-                    "You really want to smoke your pipe, but you are missing a vital ingredient. You are out of tobacco!");
-            else if (currentLocation != null && DisallowedLocations.Contains(currentLocation.LocationType))
-                TypeWriteLine(
-                    "You cannot drink whiskey while being underwater.");
-            else
-            {
-                TypeWriteLine(
-                    "You swallow the whiskey in one go. The strong alcohol sends waves of warmess through your body.");
-                _isFull = false;
-                Description = "A whiskey glass. It's empty.";
-            }
-        }
-        else
-        {
-            TypeWriteLine("The glass is empty");
+            var currentLocation = GetCurrentLocation();
+            if (currentLocation != null && DisallowedLocations.Contains(currentLocation.LocationType))
+                return "You cannot drink whiskey while being underwater.";
+
+            _isFull = false;
+            Description = "A whiskey glass. It's empty.";
+            AwardChapterPoints("drink-whiskey", 1);
+            return "You swallow the whiskey in one go. The strong alcohol sends waves of warmess through your body.";
         }
 
-        return "";
+        return "The glass is empty";
+    }
+
+    public override string Use()
+    {
+        return Drink();
     }
 
     public override string GetLocationDescription(World.World.LocationType locationType)

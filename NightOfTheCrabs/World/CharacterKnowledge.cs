@@ -6,7 +6,10 @@ public enum KnowledgeType
     HaveTobacco,
     ExaminedBookshelf,
     ReadTelegram,
-    InformedMilitary
+    HasSeenCrabs,
+    InformedMilitary,
+    HaveBinoculars,
+    KnowsBradley
 }
 
 public class CharacterKnowledge

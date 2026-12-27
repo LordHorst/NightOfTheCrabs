@@ -1,5 +1,4 @@
 ﻿using NightOfTheCrabs;
-
 try
 {
     var notc = new MainGameClass(gameBeat: false);

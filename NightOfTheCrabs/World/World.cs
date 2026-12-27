@@ -1,16 +1,21 @@
 using NightOfTheCrabs.Inventory.Items;
+using NightOfTheCrabs.Inventory.Items.Llanbedr;
 using NightOfTheCrabs.World.House;
-using NightOfTheCrabs.World.Llanbedr.Hotel;
+using NightOfTheCrabs.World.Llanbedr;
+using NightOfTheCrabs.World.Llanbedr.Hotel.FirstFloor;
+using NightOfTheCrabs.World.Llanbedr.Hotel.GroundFloor;
+using NightOfTheCrabs.World.ShellIsland;
 using static NightOfTheCrabs.Output;
 
 namespace NightOfTheCrabs.World;
 
-public class World
+public static class World
 {
     public enum WorldLocationType
     {
         London,
-        Llanbedr
+        Llanbedr,
+        ShellIsland
     }
     public enum LocationType
     {
@@ -22,7 +27,19 @@ public class World
         HotelLlanbedr,
         HotelDiningRoom,
         HotelRoomCliff,
-        HotelRoomPat
+        HotelRoomPat,
+        Laboratory,
+        HotelAttic,
+        HotelLounge,
+        PoliceStation,
+        Dunes,
+        Beach,
+        Tideline,
+        WdFence,
+        DetentionCell,
+        InterrogationRoom,
+        Cave,
+        Waterline
     }
     [Flags]
     public enum LocationRequirements
@@ -35,37 +52,48 @@ public class World
         HasInformedMilitary = 256
         // Add more requirements as needed
     }
-    
-    private Location? _currentLocation;
-    private readonly Inventory.Inventory _inventory = new();
-    private readonly CharacterKnowledge _characterKnowledge = new();
-    private readonly List<MovementRestriction> _movementRestrictions = [];
-    private readonly Dictionary<string, TravelDestination> _travelDestinations = new();
 
-    private void AddTravelDestination(TravelDestination destination)
+    private static Location? _currentLocation;
+    private static Location? _detentionCell;
+    private static Location? _interrogationRoom;
+    private static Location? _hotelLounge;
+    private static PatBenson? _pat;
+    private static bool _patFollows;
+    private static bool _chapterOneComplete;
+    private static bool _chapterTwoComplete;
+    private static int _chapterOneScore;
+    private static int _chapterTwoScore;
+    private static readonly HashSet<string> AwardedScoreEvents = [];
+    private static bool _awaitingLlanbedrConfirmation;
+    private static readonly Inventory.Inventory Inventory = new();
+    private static readonly CharacterKnowledge CharacterKnowledge = new();
+    private static readonly List<MovementRestriction> MovementRestrictions = [];
+    private static readonly Dictionary<string, TravelDestination> TravelDestinations = new();
+
+    private static void AddTravelDestination(TravelDestination destination)
     {
-        _travelDestinations[destination.Command] = destination;
+        TravelDestinations[destination.Command] = destination;
         foreach (var alias in destination.Aliases)
         {
-            _travelDestinations[alias] = destination;
+            TravelDestinations[alias] = destination;
         }
     }
-    public Inventory.Inventory GetInventory() => _inventory;
+    public static Inventory.Inventory GetInventory() => Inventory;
 
-    public void AddToInventory(Item item)
+    public static void AddToInventory(Item item)
     {
-        if (_inventory == null)
+        if (Inventory == null)
             throw new Exception("Inventory is null");
-        if(!_inventory.HasItem(item))
-            _inventory.AddItem(item);
+        if(!Inventory.HasItem(item))
+            Inventory.AddItem(item);
     }
-    protected bool RemoveFromInventory(Item item)
+    internal static bool RemoveFromInventory(Item item)
     {
         return GetInventory() != null && GetInventory().RemoveItem(item.Name);
     }
-    public bool TryTravelTo(string destination)
+    public static bool TryTravelTo(string destination)
     {
-        if (!_travelDestinations.TryGetValue(destination.ToLower(), out var travelDest))
+        if (!TravelDestinations.TryGetValue(destination.ToLower(), out var travelDest))
         {
             return false;
         }
@@ -76,53 +104,71 @@ public class World
         }
 
         TypeWriteLine(travelDest.TravelMessage);
+        var previousLocation = _currentLocation;
         SetCurrentLocation(destination);
-        if (_currentLocation == null)
-        {
-            TypeWriteLine($"Something went wrong while trying to travel to the destination {destination}.");
-            return false;
-        }
+        var patMoved = MovePatWithPlayer(previousLocation, _currentLocation);
 
         _currentLocation.DescribeLocation();
+        if (patMoved)
+            TypeWriteLine("Pat follows you.");
         return true;
     }
 
-    private void SetCurrentLocation(string destination)
+    public static string PromptForLlanbedrTravel()
     {
-        _travelDestinations.TryGetValue(destination, out var travelDest);
+        if (_awaitingLlanbedrConfirmation)
+            return "Please answer Yes or No first.";
+
+        _awaitingLlanbedrConfirmation = true;
+        return "The road to Llanbedr is waiting. Would you like to travel there? (Yes/No)";
+    }
+
+    public static bool HandleTravelConfirmation(string response)
+    {
+        if (!_awaitingLlanbedrConfirmation)
+            return false;
+
+        if (response.Equals("yes", StringComparison.OrdinalIgnoreCase))
+        {
+            _awaitingLlanbedrConfirmation = false;
+            TryTravelTo("llanbedr");
+        }
+        else if (response.Equals("no", StringComparison.OrdinalIgnoreCase))
+        {
+            _awaitingLlanbedrConfirmation = false;
+            TypeWriteLine("You decide to stay a while longer; there are still things you need to get in order.");
+        }
+        else
+        {
+            TypeWriteLine("Please answer Yes or No.");
+        }
+
+        return true;
+    }
+
+    private static void SetCurrentLocation(string destination)
+    {
+        TravelDestinations.TryGetValue(destination, out var travelDest);
         _currentLocation = travelDest?.InitialLocation;
     }
-    internal void InitializeWorld()
+    internal static void InitializeLondon()
     {
         // Create locations
-        var kitchen = new Kitchen(this);
-        var livingRoom = new LivingRoom(this);
+        var kitchen = new Kitchen();
+        var livingRoom = new LivingRoom();
+        var laboratory = new Laboratory();
         
         // Add exits to locations
         kitchen.AddExit("south", livingRoom);
         livingRoom.AddExit("north", kitchen);
+        livingRoom.AddExit("east", laboratory);
+        laboratory.AddExit("west", livingRoom);
+        livingRoom.AddTriggeredExit("west", () => TypeWriteLine(PromptForLlanbedrTravel()), "Llanbedr");
 
         // Set starting location
         _currentLocation = livingRoom;
         
         // Add travel destinations
-        InitTravelLocations(livingRoom);
-        // Add movement restrictions
-        InitializeMovementRestrictions();
-    }
-
-    private void InitTravelLocations(Location livingRoom)
-    {
-        var hotel = new Hotel(this);
-        Console.WriteLine(hotel.WorldLocationType);
-        AddTravelDestination(new TravelDestination(
-            "llanbedr",
-            ["hotel", "go llanbedr", "go hotel"],
-            WorldLocationType.Llanbedr,
-            hotel,
-            "After a long journey in your car, you arrive at the Llanbedr Hotel. The salty breeze carries whispers of something unnatural."
-        ));
-
         AddTravelDestination(new TravelDestination(
             "home",
             ["house", "go home", "return home"],
@@ -130,11 +176,79 @@ public class World
             livingRoom,
             "The mysteries of Llanbedr still weigh heavily on your mind. You still decide you have done what you could. You return home."
         ));
+        // Add movement restrictions
+        InitializeMovementRestrictions();
     }
-    internal void InitializeMovementRestrictions()
+
+    internal static void InitializeLlanbedr()
+    {
+        var hotel = new Outside();
+        //ground floor
+        var common = new CommonRoom();
+        var dining = new DiningRoom();
+        //first floor
+        var hall = new Hallway();
+        var attic = new AtticRoom();
+        var lounge = new HotelLounge();
+        _pat = new PatBenson();
+        lounge.AddItem(_pat);
+        var policeStation = new PoliceStation();
+        var dunes = new Dunes();
+        var beach = new Beach();
+        var tideline = new Tideline();
+        var fence = new WdFence();
+        _detentionCell = new DetentionCell();
+        _interrogationRoom = new InterrogationRoom();
+        _hotelLounge = lounge;
+        var cave = new Cave();
+        var waterline = new Waterline();
+
+        hotel.AddExit("north", common);
+        common.AddExit("south", hotel);
+        hotel.AddExit("west", lounge);
+        lounge.AddExit("east", hotel);
+        hotel.AddExit("east", policeStation);
+        policeStation.AddExit("west", hotel);
+        hotel.AddExit("south", dunes);
+        dunes.AddExit("north", hotel);
+
+        common.AddExit("north", dining);
+        dining.AddExit("south", common);
+
+        common.AddExit("west", hall);
+
+        hall.AddExit("east", common);
+        hall.AddExit("north", attic);
+        attic.AddExit("south", hall);
+
+        dunes.AddExit("east", fence);
+        fence.AddExit("west", dunes);
+        dunes.AddExit("south", beach);
+        beach.AddExit("north", dunes);
+        beach.AddExit("east", tideline);
+        tideline.AddExit("west", beach);
+        tideline.AddExit("east", waterline);
+        waterline.AddExit("west", tideline);
+        beach.AddExit("west", cave);
+        cave.AddExit("east", beach);
+        cave.AddExit("south", waterline);
+        waterline.AddExit("north", cave);
+
+        _currentLocation = hotel;
+
+        AddTravelDestination(new TravelDestination(
+            "llanbedr",
+            ["hotel", "go llanbedr", "go hotel"],
+            WorldLocationType.Llanbedr,
+            hotel,
+            "After a long journey in your car, you arrive at the Llanbedr Hotel. The salty breeze carries whispers of something unnatural."
+        ));
+    }
+
+    internal static void InitializeMovementRestrictions()
     {
         // Add movement restrictions
-        _movementRestrictions.Add(new MovementRestriction(
+        MovementRestrictions.Add(new MovementRestriction(
             WorldLocationType.London,
             WorldLocationType.Llanbedr,
             LocationRequirements.HasPipe | LocationRequirements.HasTobacco,
@@ -142,7 +256,7 @@ public class World
         ));
 
         // Add one-way restriction (can't return to house)
-        _movementRestrictions.Add(new MovementRestriction(
+        MovementRestrictions.Add(new MovementRestriction(
             WorldLocationType.Llanbedr,
             WorldLocationType.London,
             LocationRequirements.HasInformedMilitary,
@@ -150,10 +264,10 @@ public class World
             confirmationRequired: true
         ));
     }
-    private bool CanMove(WorldLocationType from, WorldLocationType to)
+    private static bool CanMove(WorldLocationType from, WorldLocationType to)
     {
         MovementRestriction? restriction = null;
-        foreach (var r in _movementRestrictions)
+        foreach (var r in MovementRestrictions)
         {
             if (r.FromLocation == from && r.ToLocation == to)
             {
@@ -167,7 +281,7 @@ public class World
 
         if (restriction.ConfirmationRequired)
         {
-            TypeWriteLine("You need to confirm your action. Do you want to go home? (Y/N)");
+            TypeWriteLine("You have not yet solved the mystery. Do you really want to go home? (Y/N)");
             var res = Console.ReadKey();
             Console.WriteLine();
             if (res.Key != ConsoleKey.Y)
@@ -186,10 +300,10 @@ public class World
         var hasRequirements = true;
         
         if (requirements.HasFlag(LocationRequirements.HasPipe))
-            hasRequirements &= _characterKnowledge.HasDiscovered(KnowledgeType.HavePipe);
+            hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.HavePipe);
         
         if (requirements.HasFlag(LocationRequirements.HasTobacco))
-            hasRequirements &= _characterKnowledge.HasDiscovered(KnowledgeType.HaveTobacco);
+            hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.HaveTobacco);
 
         // Add more requirement checks as needed
 
@@ -202,12 +316,126 @@ public class World
         return true;
     }
 
-    public bool TryMove(string direction)
+    public static void MovePlayerToDetentionCell()
+    {
+        if (_detentionCell == null)
+            throw new InvalidOperationException("The detention cell has not been initialized.");
+
+        _chapterOneComplete = true;
+        TypeWriteLine($"Chapter One score: {_chapterOneScore}/25.");
+        _patFollows = false;
+        _currentLocation = _detentionCell;
+        _currentLocation.DescribeLocation();
+    }
+
+    public static void BeginInterrogation()
+    {
+        if (_interrogationRoom == null)
+            throw new InvalidOperationException("The interrogation room has not been initialized.");
+
+        TypeWriteLine("\nChapter One ends with your arrest. Chapter Two begins.");
+        _currentLocation = _interrogationRoom;
+        _currentLocation.DescribeLocation();
+    }
+
+    public static void ReleaseToHotelLounge()
+    {
+        if (_hotelLounge == null)
+            throw new InvalidOperationException("The hotel lounge has not been initialized.");
+
+        Inventory.RemoveItem("Handcuffs");
+        _currentLocation = _hotelLounge;
+        _currentLocation.DescribeLocation();
+    }
+
+    public static bool IsPatAtCurrentLocation =>
+        _pat != null && _currentLocation?.HasItem(_pat.Name) == true;
+
+    public static void FollowPat()
+    {
+        if (!IsPatAtCurrentLocation)
+        {
+            TypeWriteLine("Pat isn't here.");
+            return;
+        }
+
+        _patFollows = true;
+        TypeWriteLine("Pat will follow you.");
+    }
+
+    public static void LeavePatHere()
+    {
+        if (!IsPatAtCurrentLocation)
+        {
+            TypeWriteLine("Pat isn't here.");
+            return;
+        }
+
+        _patFollows = false;
+        TypeWriteLine("Pat will wait here.");
+    }
+
+    public static bool IsChapterTwoComplete => _chapterTwoComplete;
+
+    public static void AwardChapterPoints(string eventKey, int points)
+    {
+        if (points <= 0 || !AwardedScoreEvents.Add(eventKey))
+            return;
+
+        if (!_chapterOneComplete)
+        {
+            var awardedPoints = Math.Min(points, 25 - _chapterOneScore);
+            _chapterOneScore += awardedPoints;
+            WritePointsAwarded(awardedPoints);
+        }
+        else if (!_chapterTwoComplete)
+        {
+            var awardedPoints = Math.Min(points, 25 - _chapterTwoScore);
+            _chapterTwoScore += awardedPoints;
+            WritePointsAwarded(awardedPoints);
+        }
+    }
+
+    private static void WritePointsAwarded(int points)
+    {
+        if (points == 0)
+            return;
+
+        var unit = points == 1 ? "point" : "points";
+        TypeWriteLine($"You gain {points} {unit}.");
+    }
+
+    public static string GetScoreSummary()
+    {
+#if DEBUG
+        var chapterOneStatus = _chapterOneComplete ? "complete" : "in progress";
+        var chapterTwoStatus = _chapterTwoComplete ? "complete" : "in progress";
+        return $"Total score: {_chapterOneScore + _chapterTwoScore}/50{Environment.NewLine}" +
+               $"Chapter One: {_chapterOneScore}/25 ({chapterOneStatus}){Environment.NewLine}" +
+               $"Chapter Two: {_chapterTwoScore}/25 ({chapterTwoStatus})";
+#else
+        return $"Total score: {_chapterOneScore + _chapterTwoScore}/50";
+#endif
+    }
+
+    public static void CompleteChapterTwo()
+    {
+        if (_chapterTwoComplete)
+            return;
+
+        _chapterTwoComplete = true;
+        TypeWriteLine($"Chapter Two score: {_chapterTwoScore}/25.");
+    }
+
+    public static bool TryMove(string direction)
     {
         if (_currentLocation != null)
         {
             if (direction.Trim().Length == 1)
                 direction = Translate(direction);
+
+            if (_currentLocation.TryTriggerExit(direction))
+                return true;
             
             var newLocation = _currentLocation.GetExit(direction);
             if (newLocation == null)
@@ -219,10 +447,25 @@ public class World
             if (!CanMove(_currentLocation.WorldLocationType, newLocation.WorldLocationType))
                 return false;
 
+            var previousLocation = _currentLocation;
             _currentLocation = newLocation;
+            var patMoved = MovePatWithPlayer(previousLocation, newLocation);
             _currentLocation.DescribeLocation();
+            if (patMoved)
+                TypeWriteLine("Pat follows you.");
         }
         
+        return true;
+    }
+
+    private static bool MovePatWithPlayer(Location? previousLocation, Location? newLocation)
+    {
+        if (!_patFollows || _pat == null || previousLocation == null || newLocation == null ||
+            !previousLocation.HasItem(_pat.Name))
+            return false;
+
+        previousLocation.RemoveItem(_pat.Name);
+        newLocation.AddItem(_pat);
         return true;
     }
 
@@ -231,7 +474,7 @@ public class World
         return direction switch
         {
             "n" => "north",
-            "e" => "e",
+            "e" => "east",
             "w" => "west",
             "s" => "south",
             "u" => "up",
@@ -239,23 +482,24 @@ public class World
             _ => ""
         };
     }
-    public void DescribeCurrentLocation(bool forceFullDescription = false)
+    public static void DescribeCurrentLocation(bool forceFullDescription = false)
     {
         _currentLocation?.DescribeLocation(forceFullDescription);
     }
 
-    public Location? GetCurrentLocation() => _currentLocation;
+    public static Location? GetCurrentLocation() => _currentLocation;
     
-    public string GetCurrentLocationDebug()
+    public static string GetCurrentLocationDebug()
     {
         var loc = _currentLocation?.LocationType + " - " + _currentLocation?.WorldLocationType;
+        loc += " -- " + string.Join(", ", _currentLocation?.GetItem() ?? throw new InvalidOperationException());
         return loc;
     }
 
-    public void DescribeCurrentLocation()
+    public static void DescribeCurrentLocation()
     {
         _currentLocation?.DescribeLocation();
     }
     
-    public CharacterKnowledge GetCharacterKnowledge() => _characterKnowledge;
+    public static CharacterKnowledge GetCharacterKnowledge() => CharacterKnowledge;
 }

@@ -16,7 +16,7 @@ public static class Output
 #else
         foreach (char c in text)
         {
-            Console.Write(c)
+            Console.Write(c);
             Thread.Sleep(30); // 30ms delay between each character
         }
 #endif

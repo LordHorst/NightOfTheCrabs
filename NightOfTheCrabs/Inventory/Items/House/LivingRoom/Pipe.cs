@@ -1,5 +1,6 @@
 using NightOfTheCrabs.World;
 using static NightOfTheCrabs.Output;
+using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.House.LivingRoom;
 
@@ -9,16 +10,13 @@ public class Pipe : Item
         : base("Pipe", "A briar pipe. It's your most beloved pipe.", associatedKnowledge: KnowledgeType.HavePipe)
     {
         CanBeUsed = true;
-        SetDisallowedLocations(NightOfTheCrabs.World.World.LocationType.Underwater);
+        SetDisallowedLocations(LocationType.Underwater);
     }
 
     public override string Use()
     {
-        if (!Init())
-            return "";
-        
-        var currentLocation = World?.GetCurrentLocation();
-        if (World?.GetInventory() != null && (!World.GetInventory().HasItem("tobacco"))!)
+        var currentLocation = GetCurrentLocation();
+        if (GetInventory() != null && (!GetInventory().HasItem("tobacco"))!)
             TypeWriteLine("You really want to smoke your pipe, but you are missing a vital ingredient. You are out of tobacco!");
         else if (currentLocation != null && DisallowedLocations.Contains(currentLocation.LocationType))
             TypeWriteLine(
@@ -30,14 +28,14 @@ public class Pipe : Item
         return "";
     }
 
-    public override string GetLocationDescription(World.World.LocationType locationType)
+    public override string GetLocationDescription(LocationType locationType)
     {
         return locationType switch
         {
-            NightOfTheCrabs.World.World.LocationType.House => "Your pipe on a wooden table",
-            NightOfTheCrabs.World.World.LocationType.Kitchen => "Your pipe on the kitchen counter",
-            NightOfTheCrabs.World.World.LocationType.Garden => "Your pipe on a garden bench",
-            NightOfTheCrabs.World.World.LocationType.Outside => "Your pipe on the ground",
+            LocationType.House => "Your pipe on a wooden table",
+            LocationType.Kitchen => "Your pipe on the kitchen counter",
+            LocationType.Garden => "Your pipe on a garden bench",
+            LocationType.Outside => "Your pipe on the ground",
             _ => "Your pipe"
         };
     }

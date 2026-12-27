@@ -1,6 +1,7 @@
 using NightOfTheCrabs.Inventory.Items;
+using NightOfTheCrabs.World.House;
 using static NightOfTheCrabs.Output;
-
+using static NightOfTheCrabs.World.World;
 namespace NightOfTheCrabs;
 
 public enum CommandType
@@ -13,13 +14,17 @@ public enum CommandType
     Examine,
     ExamineItem,
     Inventory,
+    ReadItem,
+    DrinkItem,
+    EatItem,
+    FollowPat,
+    LeavePat,
+    Score,
     Unknown
 }
 
 public class CommandHandler
 {
-    private readonly World.World _world;
-    //private readonly Inventory_Inventory _inv;
     private readonly string[] _direction;
 
     private static readonly Dictionary<string, CommandType> Commands = new(StringComparer.OrdinalIgnoreCase)
@@ -30,7 +35,8 @@ public class CommandHandler
         { "inventory", CommandType.Inventory },
         { "inv", CommandType.Inventory },
         { "i", CommandType.Inventory },
-        { "list", CommandType.Inventory }
+        { "list", CommandType.Inventory },
+        { "score", CommandType.Score }
     };
 
     private static readonly Dictionary<string, CommandType> PrefixCommands = new(StringComparer.OrdinalIgnoreCase)
@@ -41,14 +47,18 @@ public class CommandHandler
         { "put down", CommandType.Drop },
         { "use", CommandType.Use },
         { "examine", CommandType.ExamineItem },
-        { "look", CommandType.ExamineItem }
+        { "look", CommandType.ExamineItem },
+        { "read", CommandType.ReadItem },
+        { "drink", CommandType.DrinkItem },
+        { "eat", CommandType.EatItem },
+        { "pat follow", CommandType.FollowPat },
+        { "pat stay", CommandType.LeavePat }
     };
 
     private static readonly string[] MovementPrefixes = ["go", "move", "run", "travel", "head"];
 
-    public CommandHandler(World.World world, /*Inventory_Inventory inv, */string[] direction)
+    public CommandHandler(string[] direction)
     {
-        _world = world;
         //_inv = inv;
         _direction = direction;
     }
@@ -56,10 +66,19 @@ public class CommandHandler
     public void HandleCommand(string userAction)
     {
         var normalizedInput = userAction.ToLower().Trim();
+        if (IsChapterTwoComplete && normalizedInput is not ("quit" or "exit"))
+        {
+            TypeWriteLine("Chapter Two has ended.");
+            return;
+        }
+
+        if (HandleTravelConfirmation(normalizedInput))
+            return;
+
 #if DEBUG
         if (normalizedInput.Equals("cl"))
         {
-            Console.WriteLine(_world.GetCurrentLocationDebug());
+            Console.WriteLine(GetCurrentLocationDebug());
             return;
         }
 #endif
@@ -83,15 +102,35 @@ public class CommandHandler
                 HandleItemAction(remainingText, UseItem, "use");
                 break;
             case CommandType.Examine:
-                _world.DescribeCurrentLocation(forceFullDescription: true);
+                DescribeCurrentLocation(forceFullDescription: true);
                 break;
             case CommandType.ExamineItem:
                 HandleItemAction(remainingText,
                     item => TypeWriteLine(item?.Examine() ?? "I found no item to examine."),
                     "examine");
                 break;
+            case CommandType.ReadItem:
+                HandleItemAction(remainingText,
+                    item => TypeWriteLine(item?.Read() ?? "I found no item to read."),
+                    "read");
+                break;
+            case CommandType.DrinkItem:
+                HandleItemAction(remainingText, DrinkItem, "drink");
+                break;
+            case CommandType.EatItem:
+                HandleItemAction(remainingText, EatItem, "eat");
+                break;
+            case CommandType.FollowPat:
+                FollowPat();
+                break;
+            case CommandType.LeavePat:
+                LeavePatHere();
+                break;
+            case CommandType.Score:
+                TypeWriteLine(GetScoreSummary());
+                break;
             case CommandType.Inventory:
-                _world.GetInventory().ListItems();
+                GetInventory().ListItems();
                 break;
             case CommandType.Unknown:
             default:
@@ -134,7 +173,6 @@ public class CommandHandler
             TypeWriteLine($"I don't know what to {actionName}.");
             return;
         }
-
         action(GetItem(itemName));
     }
 
@@ -149,36 +187,42 @@ public class CommandHandler
         if (MovementPrefixes.Any(cmd => input.StartsWith(cmd, StringComparison.OrdinalIgnoreCase)))
         {
             var destination = input.Split(' ', 2)[1];
-            _world.TryTravelTo(destination);
-            return;
-        }
-
-        if (_world.TryTravelTo(input))
-            return;
-
-        foreach (var direction in _direction)
-        {
-            if (input.Contains(direction))
-            {
-                _world.TryMove(direction);
+            if (TryTravelTo(destination))
                 return;
-            }
+
+            if (_direction.Contains(destination, StringComparer.OrdinalIgnoreCase))
+                TryMove(destination);
+            return;
         }
+
+        if (_direction.Contains(input, StringComparer.OrdinalIgnoreCase))
+        {
+            TryMove(input);
+            return;
+        }
+
+        if (TryTravelTo(input))
+            return;
     }
     /* special item handlers */
     private void TakeItem(Item? item)
     {
+        TryTakeItem(item);
+    }
+
+    private bool TryTakeItem(Item? item)
+    {
         if (item == null)
         {
             TypeWriteLine("That item doesn't exist.");
-            return;
+            return false;
         }
 
-        var currentLocation = _world.GetCurrentLocation();
+        var currentLocation = GetCurrentLocation();
         if (currentLocation == null || !currentLocation.HasItem(item.Name))
         {
             TypeWriteLine($"There is no {item.Name} here to take.");
-            return;
+            return false;
         }
 
         if (!item.CanBePickedUp)
@@ -188,18 +232,33 @@ public class CommandHandler
             if (!string.IsNullOrEmpty(reason)) // we can pick it up after all
             {
                 TypeWriteLine(reason);
-                return;
+                return false;
             }
         }
 
-        if (currentLocation.RemoveItem(item.Name) is { } removedItem && _world.GetInventory().AddItem(removedItem))
+        if (currentLocation.RemoveItem(item.Name) is { } removedItem && GetInventory().AddItem(removedItem))
         {
             item.OnPickUp();
+            AwardPickupPoints(item);
             TypeWriteLine($"You pick up the {item.Name}.");
-            return;
+            return true;
         }
 
         TypeWriteLine($"You couldn't pick up the {item.Name}.");
+        return false;
+    }
+
+    private static void AwardPickupPoints(Item item)
+    {
+        var points = item.Name switch
+        {
+            "Pipe" or "Tobacco" => 3,
+            "Camera" or "Binoculars" => 2,
+            "Knife" or "Whiskey Glass" => 1,
+            _ => 0
+        };
+
+        AwardChapterPoints($"pickup:{item.Name}", points);
     }
 
     private void DropItem(Item? item)
@@ -210,20 +269,20 @@ public class CommandHandler
             return;
         }
 
-        var currentLocation = _world.GetCurrentLocation();
+        var currentLocation = GetCurrentLocation();
         if (currentLocation == null)
         {
             TypeWriteLine("Something went wrong with the current location.");
             return;
         }
 
-        if (!_world.GetInventory().HasItem(item.Name))
+        if (!GetInventory().HasItem(item.Name))
         {
             TypeWriteLine($"You don't have {item.Name} to drop.");
             return;
         }
 
-        if (_world.GetInventory().RemoveItem(item.Name))
+        if (GetInventory().RemoveItem(item.Name))
         {
             item.OnDrop();
             currentLocation.AddItem(item);
@@ -239,7 +298,7 @@ public class CommandHandler
         if (string.IsNullOrWhiteSpace(itemName)) 
             return null;
 
-        return _world.GetInventory().GetItem(itemName) ?? _world.GetCurrentLocation()?.GetItem(itemName);
+        return GetInventory().GetItem(itemName) ?? GetCurrentLocation()?.GetItem(itemName);
     }
 
     private void UseItem(Item? item)
@@ -250,14 +309,61 @@ public class CommandHandler
             return;
         }
 
-        var locationHasItem = _world.GetCurrentLocation()?.HasItem(item.Name) ?? false;
+        var locationHasItem = GetCurrentLocation()?.HasItem(item.Name) ?? false;
 
-        if (!_world.GetInventory().HasItem(item.Name) && !locationHasItem)
+        if (!GetInventory().HasItem(item.Name) && !locationHasItem)
         {
             TypeWriteLine($"You don't have a/the {item.Name} and you can't find it here.");
             return;
         }
 
         TypeWriteLine(item.Use());
+    }
+
+    private void DrinkItem(Item? item)
+    {
+        if (item == null)
+        {
+            TypeWriteLine("That item doesn't exist.");
+            return;
+        }
+
+        var locationHasItem = GetCurrentLocation()?.HasItem(item.Name) ?? false;
+        if (!GetInventory().HasItem(item.Name) && !locationHasItem)
+        {
+            TypeWriteLine($"You don't have a/the {item.Name} and you can't find it here.");
+            return;
+        }
+
+        TypeWriteLine(item.Drink());
+    }
+
+    private void EatItem(Item? item)
+    {
+        if (item == null)
+        {
+            TypeWriteLine("That item doesn't exist.");
+            return;
+        }
+
+        if (!item.CanBeEaten)
+        {
+            TypeWriteLine(item.Eat());
+            return;
+        }
+
+        var locationHasItem = GetCurrentLocation()?.HasItem(item.Name) ?? false;
+        if (locationHasItem)
+        {
+            if (!TryTakeItem(item))
+                return;
+        }
+        else if (!GetInventory().HasItem(item.Name))
+        {
+            TypeWriteLine($"You don't have a/the {item.Name} and you can't find it here.");
+            return;
+        }
+
+        TypeWriteLine(item.Eat());
     }
 }

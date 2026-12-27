@@ -1,20 +1,22 @@
 using NightOfTheCrabs.World;
 using static NightOfTheCrabs.Output;
+using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.House.Kitchen;
 
 public class Tobacco : Item
 {
-    public Tobacco() : base("Tobacco", "A pouch of tobacco", associatedKnowledge: KnowledgeType.HaveTobacco)
+    public Tobacco() 
+        : base("Tobacco", "A pouch of tobacco", associatedKnowledge: KnowledgeType.HaveTobacco)
     {
         CanBeUsed = true;
-        SetDisallowedLocations(NightOfTheCrabs.World.World.LocationType.Underwater);
+        SetDisallowedLocations(LocationType.Underwater);
     }
     
     public override string Use()
     {
-        var currentLocation = World?.GetCurrentLocation();
-        if (World?.GetInventory() != null && (!World.GetInventory().HasItem("pipe"))!)
+        var currentLocation = GetCurrentLocation();
+        if (GetInventory() != null && (!GetInventory().HasItem("pipe"))!)
             TypeWriteLine("You consider chewing on your tobacco for a second, but decide against it. This is not for chewing, this is for smoking.");
         else if (currentLocation != null && DisallowedLocations.Contains(currentLocation.LocationType))
             TypeWriteLine(
@@ -26,14 +28,14 @@ public class Tobacco : Item
         return "";
     }
 
-    public override string GetLocationDescription(World.World.LocationType locationType)
+    public override string GetLocationDescription(LocationType locationType)
     {
         return locationType switch
         {
-            NightOfTheCrabs.World.World.LocationType.House => "Tobacco on a wooden table",
-            NightOfTheCrabs.World.World.LocationType.Kitchen => "Tobacco on the kitchen counter",
-            NightOfTheCrabs.World.World.LocationType.Garden => "Tobacco on a garden bench",
-            NightOfTheCrabs.World.World.LocationType.Outside => "Tobacco on the ground",
+            LocationType.House => "Tobacco on a wooden table",
+            LocationType.Kitchen => "Tobacco on the kitchen counter",
+            LocationType.Garden => "Tobacco on a garden bench",
+            LocationType.Outside => "Tobacco on the ground",
             _ => "Tobacco"
         };
     }

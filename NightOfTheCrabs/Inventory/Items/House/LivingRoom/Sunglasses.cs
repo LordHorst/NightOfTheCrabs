@@ -16,7 +16,7 @@ public class Sunglasses : Item
         if (!Init())
             return "";
 
-        var currentLocation = World?.GetCurrentLocation();
+        var currentLocation = GetCurrentLocation();
         if (currentLocation != null && DisallowedLocations.Contains(currentLocation.LocationType))
             TypeWriteLine("You try to put on the sunglasses, but it feels silly to wear them inside.");
         else

@@ -37,8 +37,18 @@ public class Inventory
     }
     public Item? GetItem(string itemName)
     {
-        var itemPresent = _items.FirstOrDefault(i => i != null && i.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase));
-        return itemPresent ?? null;
+        try
+        {
+            var itemPresent = _items.FirstOrDefault(i =>
+                i != null && (i.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase) ||
+                              i.AlternateNames != null && i.AlternateNames.Contains(itemName)));
+            return itemPresent ?? null;
+        }
+        catch (NullReferenceException ex)
+        {
+            Console.WriteLine(ex);
+            return null;
+        }
     }
 
     public bool HasItem(Item? item)

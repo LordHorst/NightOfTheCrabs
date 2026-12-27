@@ -1,4 +1,6 @@
 using static NightOfTheCrabs.Output;
+using static NightOfTheCrabs.World.World;
+
 namespace NightOfTheCrabs.Inventory.Items.House.Kitchen;
 
 public class Knife : Item
@@ -12,13 +14,7 @@ public class Knife : Item
 
     public override string Use()
     {
-        if (World == null)
-        {
-            TypeWriteLine("This item cannot be used");
-            return "";
-        }
-
-        if (AllowedLocations is { Count: > 0 } && AllowedLocations.Contains(World.GetCurrentLocation()!.LocationType))
+        if (AllowedLocations is { Count: > 0 } && AllowedLocations.Contains(GetCurrentLocation()!.LocationType))
         {
             TypeWriteLine("You use the knife to cut some cheese. Uh-hu.");   
         }

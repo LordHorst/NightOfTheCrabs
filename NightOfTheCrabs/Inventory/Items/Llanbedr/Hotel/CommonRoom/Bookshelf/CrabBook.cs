@@ -1,7 +1,8 @@
 using NightOfTheCrabs.World;
 using static NightOfTheCrabs.Output;
+using static NightOfTheCrabs.World.World;
 
-namespace NightOfTheCrabs.Inventory.Items.House.LivingRoom.Bookshelf;
+namespace NightOfTheCrabs.Inventory.Items.Llanbedr.Hotel.CommonRoom.Bookshelf;
 
 public class CrabBook : Item
 {
@@ -26,49 +27,63 @@ There’s a pencil margin note in your own hand beside that paragraph:
 
 ""Absurd? Or simply premature?""",
         alternateNames: ["book", "crabbook", "crabs book"],
-        canBePickedUp: false)
+        canBePickedUp: false, canBeRead: false)
     {
         CanBeUsed = true;
-        SetDisallowedLocations(NightOfTheCrabs.World.World.LocationType.Underwater);
+        SetDisallowedLocations(LocationType.Underwater);
     }
 
-    public override string GetLocationDescription(World.World.LocationType locationType)
+    public override string GetLocationDescription(LocationType locationType)
     {
-        if (World != null && World.GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
+        if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
         {
             CanBePickedUp = true;
+            CanBeRead = true;
         }
-        
+
         // Only show the book if the bookshelf has been examined
-        return World?.GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf) == true
+        return GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf)
             ? "A book about crabs catches your eye among the scientific volumes"
             : string.Empty; // Return empty string to hide the item from the location description
     }
-    
+
     public override string GetCantPickUpReason()
     {
-        if (World?.GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf) == true)
+        if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
         {
             CanBePickedUp = true; // Allow picking up once bookshelf is examined
+            CanBeRead = true;
             return string.Empty;
         }
 
         return "There are many books in this room. Be more specific.";
     }
 
+    public override string Read()
+    {
+        return Examine();
+    }
+
     public override string Examine()
     {
-        if (World != null && !World.GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
+        if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
         {
-            World.GetCharacterKnowledge().Discover(KnowledgeType.ExaminedBookshelf);
+            GetCharacterKnowledge().Discover(KnowledgeType.ExaminedBookshelf);
             TypeWriteLine("You examine the bookshelf carefully. Among the various marine biology texts, " +
                           "a particular book about crabs catches your attention.");
         }
         else
         {
-            TypeWriteLine("The bookshelf contains various scientific volumes. You've already noticed the book about crabs.");
+            if(GetInventory().HasItem(this))
+                TypeWriteLine(Description);
+            else
+            {
+                TypeWriteLine("You pick up the book first");
+                GetInventory().AddItem(this);
+                TypeWriteLine(Description);
+            }
         }
-        
+
         return string.Empty;
     }
 }

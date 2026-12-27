@@ -1,4 +1,5 @@
 using static NightOfTheCrabs.Output;
+using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.House.Kitchen;
 
@@ -14,7 +15,7 @@ public class Blender : Item
     
     public override string Use()
     {
-        var currentLocation = World?.GetCurrentLocation();
+        var currentLocation = GetCurrentLocation();
         if (currentLocation is { LocationType: NightOfTheCrabs.World.World.LocationType.Underwater })
             TypeWriteLine(
                 "You really should not be messing around with electrical devices while being underwater. Besides, there is no power outlet to be found anywhere.");
