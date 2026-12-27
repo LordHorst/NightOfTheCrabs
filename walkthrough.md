@@ -47,7 +47,7 @@ Mit `score` kannst du jederzeit den Gesamtpunktestand prüfen. Im Debug-Build we
 
 - `take pipe` (3), `take tobacco` (3), `pack suitcase` (2) und Grisedales eingehenden Anruf mit `answer phone` (3)
 - In der Kitchen: `take knife` (1), `take cookie` und `eat cookie` (2)
-- `take whiskey`, danach `drink whiskey` (je 1)
+- `take coffee`, danach `drink coffee` (je 1)
 - Im Laboratory: `use microscope` (2), `examine specimen tank` (1), `take camera` (2)
 - Im Attic Room: `take binoculars` (2)
 - Am Compound Fence vor der Verhaftung: `examine pilotless aircraft` (2)

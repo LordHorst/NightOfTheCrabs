@@ -292,7 +292,7 @@ public class CommandHandler
         {
             "Pipe" or "Tobacco" => 3,
             "Camera" or "Binoculars" => 2,
-            "Knife" or "Whiskey Glass" => 1,
+            "Knife" or "Coffee Cup" => 1,
             _ => 0
         };
 
