@@ -6,6 +6,7 @@ public class MainGameClass
 {
     private readonly CommandHandler _commandHandler;
     private readonly bool _gameBeat;
+    private bool _awaitingIntroContinue;
     private readonly string[] _direction =
     [
         "north", "n",
@@ -28,29 +29,29 @@ public class MainGameClass
         InitializeMovementRestrictions();
     }
 
+    public bool IsAwaitingIntroContinue => _awaitingIntroContinue;
+
     public void StartGame(bool consoleMode = false)
     {
+        Story.TitleSequence();
+        Story.IntroText();
+
         if (consoleMode)
         {
-            Story.TitleSequence();
-            Console.ReadLine();
-            Story.IntroText();
-            Console.ReadLine();
+            TypeWriteLine("Press any key to continue");
+            if (Console.IsInputRedirected)
+                Console.ReadLine();
+            else
+                Console.ReadKey(intercept: true);
             Story.PostIntro();
-            Console.ReadLine();
+            ShowStartingLocation();
         }
         else
         {
-            Story.TitleSequence();
-            Story.IntroText();
-            Story.PostIntro();
-        }
-
-        // Force full description of starting location
-        DescribeCurrentLocation(forceFullDescription: true);
-        TypeWriteLine("What do you do?");
-        if (!consoleMode)
+            TypeWriteLine("Press any key to continue");
+            _awaitingIntroContinue = true;
             return;
+        }
 
         while (!_gameBeat)
         {
@@ -66,6 +67,23 @@ public class MainGameClass
         }
 
         TypeWriteLine(_gameBeat ? "You beat the game!" : "You lost.");
+    }
+
+    public void ContinueAfterIntro()
+    {
+        if (!_awaitingIntroContinue)
+            return;
+
+        _awaitingIntroContinue = false;
+        Story.PostIntro();
+        ShowStartingLocation();
+    }
+
+    private void ShowStartingLocation()
+    {
+        // Force full description of starting location
+        DescribeCurrentLocation(forceFullDescription: true);
+        TypeWriteLine("What do you do?");
     }
 
     public void ProcessPlayerAction(string userAction)

@@ -99,6 +99,14 @@ public class MainWindow : Window
 
     private void OnCommandKeyDown(object? sender, KeyEventArgs e)
     {
+        if (_game.IsAwaitingIntroContinue)
+        {
+            _commandInput.Clear();
+            _game.ContinueAfterIntro();
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.Enter)
             return;
 

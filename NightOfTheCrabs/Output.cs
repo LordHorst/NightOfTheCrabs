@@ -5,6 +5,8 @@ namespace NightOfTheCrabs;
 public static class Output
 {
     private static int _pendingPoints;
+    private static int _linesOnCurrentPage;
+    private const string ContinuePrompt = "Press any key to continue";
 
     public static event Action<string>? TextWritten;
     public static event Action? ExitRequested;
@@ -42,12 +44,16 @@ public static class Output
         Thread.Sleep(10); // 1 second delay after each line
     }
 
-    internal static string TypeWriteLine(string? text = null, int characterDelay = 30, int lineDelay = 3000)
+    internal static string TypeWriteLine(string? text = null, int characterDelay = 30, int lineDelay = 3000,
+        bool paginate = true)
     {
         text = AppendPendingPoints(text);
         if (string.IsNullOrEmpty(text))
         {
-            Write(Environment.NewLine);
+            if (TextWritten is not null)
+                Write(Environment.NewLine);
+            else
+                WriteConsolePaged(Environment.NewLine, 0, paginate);
             return "";
         }
 
@@ -58,19 +64,69 @@ public static class Output
         }
 
 #if DEBUG
-        Console.Write(text);
+        characterDelay = 0;
         lineDelay = 1;
-#else
-        foreach (char c in text)
-        {
-            Console.Write(c);
-            Thread.Sleep(characterDelay); // 30ms delay between each character
-        }
 #endif
 
-        Console.WriteLine();
+        WriteConsolePaged(text + Environment.NewLine, characterDelay, paginate);
         Thread.Sleep(lineDelay);
         return "";
+    }
+
+    private static void WriteConsolePaged(string text, int characterDelay, bool paginate)
+    {
+        var canPause = paginate && !Console.IsInputRedirected && !Console.IsOutputRedirected;
+        if (!paginate)
+            _linesOnCurrentPage = 0;
+
+        var pageHeight = canPause ? Math.Max(1, Console.WindowHeight - 1) : int.MaxValue;
+        var lineWidth = canPause ? Math.Max(1, Console.WindowWidth - 1) : int.MaxValue;
+        var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+
+        for (var index = 0; index < lines.Length - 1; index++)
+        {
+            var line = lines[index];
+            if (line.Length == 0)
+            {
+                WriteConsoleLine(string.Empty, characterDelay);
+                CountLine(canPause);
+                continue;
+            }
+
+            for (var start = 0; start < line.Length; start += lineWidth)
+            {
+                var length = Math.Min(lineWidth, line.Length - start);
+                WriteConsoleLine(line.Substring(start, length), characterDelay);
+                CountLine(canPause);
+            }
+        }
+
+        void CountLine(bool shouldPause)
+        {
+            if (!shouldPause)
+                return;
+
+            _linesOnCurrentPage++;
+            if (_linesOnCurrentPage < pageHeight)
+                return;
+
+            Console.Write(ContinuePrompt);
+            Console.ReadKey(intercept: true);
+            Console.Write($"\r{new string(' ', ContinuePrompt.Length)}\r");
+            _linesOnCurrentPage = 0;
+        }
+    }
+
+    private static void WriteConsoleLine(string line, int characterDelay)
+    {
+        foreach (var character in line)
+        {
+            Console.Write(character);
+            if (characterDelay > 0)
+                Thread.Sleep(characterDelay);
+        }
+
+        Console.WriteLine();
     }
 
     private static string? AppendPendingPoints(string? text)

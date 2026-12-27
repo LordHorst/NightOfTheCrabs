@@ -8,7 +8,7 @@ public static class Story
 {
     internal static void TitleSequence()
     {
-        TypeWriteLine("\t\tNight of the Crabs!");
+        TypeWriteLine("\t\tNight of the Crabs!", paginate: false);
         TypeWriteLine(
 @"
                                       ...----:.                                                                  
@@ -67,8 +67,8 @@ public static class Story
    -+-        -*: -#.           =.                                              .::        .-:=.      --.    +   
       .-=.       .=. :                                                           .-.         .:-.        :.      
          .                                                                                  .--.                 
-                                                                                            ..                  ", 1, 10);
-        TypeWriteLine("\t\tA text adventure based on the novel by Guy N. Smith");
+                                                                                            ..                  ", 1, 10, paginate: false);
+        TypeWriteLine("\t\tA text adventure based on the novel by Guy N. Smith", paginate: false);
     }
 
 internal static void IntroText()
@@ -95,11 +95,11 @@ You do no work. You eat little. You smoke through an ounce of tobacco a day and 
 
 Each morning you ring the police at Harlech. Each morning the answer is the same: the search goes on, everything that can be done is being done. When the inspector promises to telephone the moment there is news, you understand what the promise means. They are not hopeful.
 
-And so, on Saturday morning, you stop waiting.
-The suitcase comes out from under the bed and is packed in minutes - clothes, notebooks, whatever a sensible man takes to a coast he no longer trusts. The Cortina stands ready, the tank full; you could be in Llanbedr by tea-time. The prospect of action, of any kind, is a comfort, and your spirits lift for the first time in a week.
+And so, on Saturday morning, you decide to stop waiting.
 
-The mantel clock shows eight. Morning sun reaches across the living room, catching the telephone on the side table. The police did mention that the case has been referred somewhere above their heads; if this Commander Grisedale wants a word, he will have to ring before you leave.
-The kitchen, the laboratory, the bedroom upstairs - a last morning's work before the road. You look once at the silent telephone, take a breath, and begin.");
+The mantel clock shows eight. Morning sun reaches across the living room, catching the telephone on the side table.
+
+The kitchen, the laboratory, the bedroom upstairs - a last morning's work before the road. You look once again at the silent telephone, take a breath, and begin.");
 }
 
     internal static string GrisedaleIncomingCall()

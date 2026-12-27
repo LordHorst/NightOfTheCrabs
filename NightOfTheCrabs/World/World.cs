@@ -323,7 +323,7 @@ public static class World
             ["hotel", "go llanbedr", "go hotel"],
             WorldLocationType.Llanbedr,
             hotel,
-            "After a long journey in your car, you arrive at the Llanbedr Hotel. The salty breeze carries whispers of something unnatural.",
+            "You load the packed suitcase into the car and set off for Llanbedr. After a long drive, you arrive at the hotel, where the salty breeze carries whispers of something unnatural.",
             TimeSpan.FromHours(4)
         ));
     }
@@ -335,7 +335,7 @@ public static class World
             WorldLocationType.London,
             WorldLocationType.Llanbedr,
             LocationRequirements.HasPipe | LocationRequirements.HasTobacco | LocationRequirements.HasPackedSuitcase,
-            "Before leaving for Llanbedr, you need your pipe and tobacco and must pack your suitcase."
+            "You pause at the door. Wales is lovely, but Cliff will want a clean shirt before he spends any time there. Better pack the suitcase first."
         ));
 
         // Add one-way restriction (can't return to house)
@@ -375,20 +375,21 @@ public static class World
         if (requirements == LocationRequirements.None)
             return false; // This is a hard restriction (like not being able to return to house)
 
-        var hasRequirements = true;
-        
-        if (requirements.HasFlag(LocationRequirements.HasPipe))
-            hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.HavePipe);
-        
-        if (requirements.HasFlag(LocationRequirements.HasTobacco))
-            hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.HaveTobacco);
-
         if (requirements.HasFlag(LocationRequirements.HasPackedSuitcase))
-            hasRequirements &= CharacterKnowledge.HasDiscovered(KnowledgeType.PackedSuitcase);
-
-        if (!hasRequirements)
         {
-            TypeWriteLine(restriction.RestrictionMessage);
+            if (!CharacterKnowledge.HasDiscovered(KnowledgeType.PackedSuitcase))
+            {
+                TypeWriteLine(restriction.RestrictionMessage);
+                return false;
+            }
+        }
+
+        if ((requirements.HasFlag(LocationRequirements.HasPipe) &&
+             !CharacterKnowledge.HasDiscovered(KnowledgeType.HavePipe)) ||
+            (requirements.HasFlag(LocationRequirements.HasTobacco) &&
+             !CharacterKnowledge.HasDiscovered(KnowledgeType.HaveTobacco)))
+        {
+            TypeWriteLine("A trip to Wales without both your pipe and tobacco would leave you feeling decidedly incomplete.");
             return false;
         }
 

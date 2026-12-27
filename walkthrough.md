@@ -1,6 +1,6 @@
 # Walkthrough: Kapitel 1 bis 4
 
-Im Debug-Build erscheinen vor Spielbeginn Titel und Prolog mit drei Eingabeaufforderungen. Drücke dort jeweils `Enter`; danach beginnt die folgende Befehlsfolge. Im normalen Build startest du direkt im Living Room. Die Spielzeit beginnt am Samstag um 08:00 Uhr. Gegen 09:00 Uhr klingelt das Telefon im Living Room; nimm den Anruf innerhalb von zehn Zügen an.
+Die TitleSequence läuft ohne Pause durch. Nach dem Intro erscheint `Press any key to continue`; drücke eine Taste, um mit der Beschreibung des Living Room fortzufahren. Die Spielzeit beginnt am Samstag um 08:00 Uhr. Gegen 09:00 Uhr klingelt das Telefon im Living Room; nimm den Anruf innerhalb von zehn Zügen an. Für die Reise nach Llanbedr muss Cliff Pfeife und Tabak dabeihaben und den Koffer gepackt haben.
 
 Gib die Befehle in dieser Reihenfolge ein:
 
@@ -45,7 +45,7 @@ Mit `score` kannst du jederzeit den Gesamtpunktestand prüfen. Im Debug-Build we
 
 **Kapitel 1**
 
-- `take pipe` (3), `take tobacco` (3), `read telegram` (2) und Grisedales eingehenden Anruf mit `answer phone` (3)
+- `take pipe` (3), `take tobacco` (3), `pack suitcase` (2) und Grisedales eingehenden Anruf mit `answer phone` (3)
 - In der Kitchen: `take knife` (1), `take cookie` und `eat cookie` (2)
 - `take whiskey`, danach `drink whiskey` (je 1)
 - Im Laboratory: `use microscope` (2), `examine specimen tank` (1), `take camera` (2)

@@ -21,6 +21,7 @@ public class Suitcase : Item
             return "The suitcase is already packed and ready by the door.";
 
         GetCharacterKnowledge().Discover(KnowledgeType.PackedSuitcase);
+        AwardChapterPoints("pack-suitcase", 2);
         return "You pack the suitcase with clothes, notebooks, and the things you will need for the journey. It is ready by the door.";
     }
 

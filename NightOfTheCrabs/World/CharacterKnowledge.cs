@@ -5,7 +5,6 @@ public enum KnowledgeType
     HavePipe,
     HaveTobacco,
     ExaminedBookshelf,
-    ReadTelegram,
     HasSeenCrabs,
     HaveBinoculars,
     PackedSuitcase,
