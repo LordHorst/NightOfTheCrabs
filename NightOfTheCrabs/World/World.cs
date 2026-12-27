@@ -231,7 +231,6 @@ public static class World
         livingRoom.AddExit("north", kitchen);
         livingRoom.AddExit("east", laboratory);
         livingRoom.AddExit("up", bedroom);
-        livingRoom.AddExit("upstairs", bedroom);
         bedroom.AddExit("down", livingRoom);
         laboratory.AddExit("west", livingRoom);
         livingRoom.AddTriggeredExit("west", () => TypeWriteLine(PromptForLlanbedrTravel()), "Llanbedr");

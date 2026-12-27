@@ -13,6 +13,11 @@ public class Suitcase : Item
         CanBeUsed = true;
     }
 
+    public override string GetCantPickUpReason()
+    {
+        return "You take the suitcase and begin packing. " + Pack();
+    }
+
     public override string Use() => Pack();
 
     public string Pack()
