@@ -17,9 +17,9 @@ public class CampaignFlowTests
         yes
         north
         west
-        north
+        up
         take binoculars
-        south
+        down
         east
         south
         south

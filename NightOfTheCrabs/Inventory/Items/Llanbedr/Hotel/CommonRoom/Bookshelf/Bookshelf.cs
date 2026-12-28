@@ -23,6 +23,7 @@ steamer trunks.
 A small wooden plaque above the shelf reads in neat hand-painted letters:
 “Take One, Leave One If You Can.”"
     , canBePickedUp: false
+    , canBeRead: true
     , cantPickupMessage: "The bookshelf is too heavy to carry."
     , associatedKnowledge: KnowledgeType.ExaminedBookshelf)
 {
@@ -47,9 +48,15 @@ A small wooden plaque above the shelf reads in neat hand-painted letters:
         
         return string.Empty;
     }
+
+    public override string Read()
+    {
+        return "You leaf through a Reader's Digest Condensed Book, skim an earnest article about sea fishing, and flick through a stack of magazines. A lurid paperback promises horrors closer to home than its cover suggests. The reading is an agreeable way to pass a few minutes.";
+    }
+
     public override string GetLocationDescription(LocationType locationType)
     {
-        return "A large wooden bookshelf dominates one wall, filled with scientific volumes";
+        return "A well-used bookshelf crowded with paperbacks, Reader's Digest volumes, and dog-eared magazines";
     }
 
 }

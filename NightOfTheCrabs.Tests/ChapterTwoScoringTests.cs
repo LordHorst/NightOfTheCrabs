@@ -23,10 +23,10 @@ public class ChapterTwoScoringTests
             yes
             north
             west
-            north
+            up
             take binoculars
             take walking stick
-            south
+            down
             east
             south
             south
@@ -88,9 +88,9 @@ public class ChapterTwoScoringTests
             yes
             north
             west
-            north
+            up
             take binoculars
-            south
+            down
             east
             south
             south
@@ -116,6 +116,7 @@ public class ChapterTwoScoringTests
         var arrest = output.IndexOf("End of Chapter One.", StringComparison.Ordinal);
 
         Assert.True(refusal >= 0 && refusal < suspicion, output);
+        Assert.Contains("I'm curious what they're hiding inside that compound", output);
         Assert.True(aircraftSighting >= 0 && aircraftSighting < suspicion, output);
         Assert.True(secondAircraftSighting > suspicion, output);
         Assert.True(suspicion < aircraftInspection && aircraftInspection < arrest, output);

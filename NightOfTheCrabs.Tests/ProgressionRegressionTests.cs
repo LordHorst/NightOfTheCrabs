@@ -32,9 +32,9 @@ public class ProgressionRegressionTests
             yes
             north
             west
-            north
+            up
             take binoculars
-            south
+            down
             east
             south
             south

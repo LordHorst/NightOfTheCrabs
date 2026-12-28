@@ -18,9 +18,9 @@ Gib die Befehle in dieser Reihenfolge ein:
 10. `yes`
 11. `north` — vom Hotel in den Common Room
 12. `west` — in den Hallway
-13. `north` — in den Attic Room
+13. `up` — in den Attic Room
 14. `take binoculars`
-15. `south` — zurück in den Hallway
+15. `down` — zurück in den Hallway
 16. `east` — in den Common Room
 17. `south` — zum Hotel
 18. `south` — zu den Sand Dunes

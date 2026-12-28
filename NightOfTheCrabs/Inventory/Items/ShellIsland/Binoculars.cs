@@ -25,7 +25,7 @@ public class Binoculars : Item
                 return "You sweep the glasses across the empty sea. Nothing moves, which is somehow worse than if something did.";
             case LocationType.WdFence:
                 if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.SuspectedAircraftConnection))
-                    return "I'm not a spy. I have no reason to study a restricted military compound.";
+                    return "I'm not a spy. I'm curious what they're hiding inside that compound, but on second thought, a sentry with a rifle is reason enough to keep walking.";
 
                 if (GetCurrentLocation()?.GetItem("Pilotless Aircraft") is { } aircraft)
                     TypeWriteLine(aircraft.Examine());

@@ -359,8 +359,8 @@ public static class World
         common.AddExit("west", hall);
 
         hall.AddExit("east", common);
-        hall.AddExit("north", attic);
-        attic.AddExit("south", hall);
+        hall.AddExit("up", attic);
+        attic.AddExit("down", hall);
 
         dunes.AddExit("east", fence);
         fence.AddExit("west", dunes);

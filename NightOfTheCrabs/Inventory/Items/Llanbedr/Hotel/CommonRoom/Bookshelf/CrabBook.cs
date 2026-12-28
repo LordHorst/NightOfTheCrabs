@@ -93,4 +93,11 @@ You close the book, suddenly certain who that someone will be.",
 
         return string.Empty;
     }
+
+    public override void OnPickUp()
+    {
+        base.OnPickUp();
+        if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.HasSeenCrabs))
+            TypeWriteLine("Interesting. I might want to study this properly later.");
+    }
 }
