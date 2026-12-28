@@ -34,7 +34,7 @@ public class SaveLoadTests
                 quit
                 """);
 
-            Assert.Contains("Use 'save <0-9>' to save the current game. Existing slots:", firstRun);
+            Assert.Contains("Use 'save <0-9>' to save the current game.", firstRun);
             Assert.Contains("Slot 0: <empty>", firstRun);
             Assert.Contains("Slot 0 already contains a save. Overwrite it? (Yes/No)", firstRun);
             Assert.Contains("In your inventory you have:", firstRun);

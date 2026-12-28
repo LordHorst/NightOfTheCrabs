@@ -2,6 +2,8 @@
 
 Die TitleSequence läuft ohne Pause durch. Nach dem Intro erscheint `Press any key to continue`; drücke eine Taste, um mit der Beschreibung des Living Room fortzufahren. Die Spielzeit beginnt am Samstag um 08:00 Uhr. Gegen 09:00 Uhr klingelt das Telefon im Living Room; nimm den Anruf innerhalb von zehn Zügen an. Für die Reise nach Llanbedr muss Cliff Pfeife und Tabak dabeihaben und den Koffer gepackt haben.
 
+Mit `time` oder `clock` kannst du jederzeit Datum und Spielzeit im Format `dd MMM, HH:mm (Day X)` abfragen. Die Abfrage schreitet die Spielzeit nicht fort.
+
 Gib die Befehle in dieser Reihenfolge ein:
 
 1. `take pipe`
@@ -23,17 +25,26 @@ Gib die Befehle in dieser Reihenfolge ein:
 17. `south` — zum Hotel
 18. `south` — zu den Sand Dunes
 19. `east` — zum Compound Fence
-20. `use binoculars` — Cliff wird verhaftet; Kapitel 1 endet.
-21. `use cell door` — das Verhör beginnt und Kapitel 2 wird angekündigt.
-22. `use telephone` — Cliff erreicht Grisedale und wird freigelassen. Er kommt in der Hotel Lounge an.
-23. `use Pat` — Pat schlägt einen Spaziergang zum Strand vor.
-24. `pat follow` — Pat begleitet Cliff.
-25. `east` — von der Lounge zum Hotel
-26. `south` — zu den Sand Dunes
-27. `south` — zum South End Beach
-28. `east` — zur Tideline
-29. `east` — zur Waterline
-30. `use sea` — Cliff wird Zeuge von Bartholomews Tod; Kapitel 2 endet.
+20. `use binoculars` — Cliff weigert sich zunächst, das Compound näher zu untersuchen.
+21. `west` — zurück zu den Sand Dunes
+22. `south` — zum South End Beach
+23. `east` — zur Tideline
+24. `examine claw marks` — Cliff sieht die riesigen Spuren und vermutet einen Zusammenhang mit den unmanned aircrafts, die gelegentlich über dem Strand zu sehen und zu hören sind.
+25. `west` — zurück zum South End Beach
+26. `north` — zurück zu den Sand Dunes
+27. `east` — erneut zum Compound Fence
+28. `examine pilotless aircraft` — Cliff erkennt durch das Fernglas das konventionelle Fahrwerk der Flugzeuge.
+29. `use binoculars` — nun untersucht Cliff das Compound näher und wird verhaftet; Kapitel 1 endet.
+30. `use cell door` — das Verhör beginnt und Kapitel 2 wird angekündigt.
+31. `use telephone` — Cliff erreicht Grisedale und wird freigelassen. Er kommt in der Hotel Lounge an.
+32. `use Pat` — Pat schlägt einen Spaziergang zum Strand vor.
+33. `pat follow` — Pat begleitet Cliff.
+34. `east` — von der Lounge zum Hotel
+35. `south` — zu den Sand Dunes
+36. `south` — zum South End Beach
+37. `east` — zur Tideline
+38. `east` — zur Waterline
+39. `use sea` — Cliff wird Zeuge von Bartholomews Tod; Kapitel 2 endet.
 
 Statt `use sea` kannst du auch `examine sea` eingeben. Damit endet Kapitel 2. Mit `sleep` beginnt anschließend Kapitel 3 am nächsten Morgen.
 
@@ -50,7 +61,7 @@ Mit `score` kannst du jederzeit den Gesamtpunktestand prüfen. Im Debug-Build we
 - `take coffee`, danach `drink coffee` (je 1)
 - Im Laboratory: `use microscope` (2), `examine specimen tank` (1), `take camera` (2)
 - Im Attic Room: `take binoculars` (2)
-- Am Compound Fence vor der Verhaftung: `examine pilotless aircraft` (2)
+- Nach `examine claw marks` am Strand am Compound Fence: `examine pilotless aircraft` (2), danach `use binoculars` für die Verhaftung
 
 **Kapitel 2**
 
