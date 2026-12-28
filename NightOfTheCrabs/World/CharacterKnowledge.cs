@@ -17,7 +17,9 @@ public enum KnowledgeType
     ExaminedCrabTracks,
     ExaminedCaveAftermath,
     PatSawCrabLanding,
-    KnowsParaquat
+    KnowsParaquat,
+    LiedToMilitary,
+    GrisedaleHeardAboutLie
 }
 
 public class CharacterKnowledge

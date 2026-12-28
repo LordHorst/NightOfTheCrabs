@@ -15,17 +15,15 @@ public class NightSea : Item
 
     public override string Examine()
     {
-        if (IsChapterTwoComplete)
-            return "Chapter Two has ended.";
-
-        var ending = Story.CrabLanding();
-        CompleteChapterTwo();
-        return ending;
+        return IsChapterTwoComplete
+            ? "Chapter Two has ended."
+            : "The sea is darkening beneath the evening sky. The waves are quiet, but the shore does not feel empty.";
     }
 
     public override string Use()
     {
-        return Examine();
+        WalkAlongBeach();
+        return string.Empty;
     }
 
     public override string GetLocationDescription(LocationType locationType)

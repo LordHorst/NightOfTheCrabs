@@ -53,21 +53,23 @@ public class ChapterTwoScoringTests
             examine signpost
             use walking stick
             south
+            use Bartholomew
             use driftwood
             west
-            use Bartholomew
             examine flotsam
             east
             east
             examine claw marks
             use camera
             east
-            use sea
+            walk along the beach
             score
             quit
             """);
 
         Assert.Contains("Chapter Two score: 25/25.", output);
+        Assert.Contains("Bartholomew shoulders his sack and ambles east toward the tideline.", output);
+        Assert.Contains("'Sea's been wrong this week,' Bartholomew says", output);
 #if DEBUG
         Assert.Contains("Chapter Two: 25/25 (complete)", output);
 #endif
@@ -104,7 +106,7 @@ public class ChapterTwoScoringTests
             west
             north
             east
-            use binoculars
+            examine pilotless aircraft
             quit
             """);
 
@@ -120,5 +122,71 @@ public class ChapterTwoScoringTests
         Assert.True(aircraftSighting >= 0 && aircraftSighting < suspicion, output);
         Assert.True(secondAircraftSighting > suspicion, output);
         Assert.True(suspicion < aircraftInspection && aircraftInspection < arrest, output);
+        Assert.Equal(1, CountOccurrences(output, "Two wheels, utterly conventional."));
+    }
+
+    [Fact]
+    public async Task WithoutGrisedalesCallThreeTruthfulInterrogationsEarnRelease()
+    {
+        var output = await GameProcess.RunAsync("""
+            take pipe
+            up
+            pack suitcase
+            down
+            north
+            take tobacco
+            south
+            west
+            yes
+            north
+            west
+            up
+            take binoculars
+            down
+            east
+            south
+            south
+            east
+            use binoculars
+            west
+            south
+            east
+            examine claw marks
+            west
+            north
+            east
+            examine pilotless aircraft
+            use cell door
+            use telephone
+            tell lie
+            tell truth
+            tell truth
+            tell truth
+            ask Mrs Jones about Bartholomew
+            use Pat
+            quit
+            """);
+
+        Assert.Contains("A day passes in the cell.", output);
+        Assert.Contains("Answer the officer's questions with 'tell truth' or 'tell lie'", output);
+        Assert.Contains("You give them a lie.", output);
+        Assert.Contains("After three rounds of questions, your account holds together.", output);
+        Assert.Contains("Mrs Jones introduces her guest Pat Benson", output);
+        Assert.Contains("Pat is here", output);
+        Assert.Contains("You ask Mrs Jones about Bartholomew.", output);
+        Assert.Contains("Then let's take a walk along the beach", output);
+    }
+
+    private static int CountOccurrences(string text, string value)
+    {
+        var count = 0;
+        var index = 0;
+        while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += value.Length;
+        }
+
+        return count;
     }
 }

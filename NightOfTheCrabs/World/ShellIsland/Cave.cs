@@ -12,7 +12,6 @@ An old man sits by the entrance, a lantern at his feet and a broken sack across 
 {
     protected override void InitializeItems()
     {
-        AddItem(new Bartholomew());
         AddItem(new FlotsamPile());
     }
 }

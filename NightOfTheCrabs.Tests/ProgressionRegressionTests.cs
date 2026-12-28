@@ -45,7 +45,6 @@ public class ProgressionRegressionTests
             north
             east
             examine pilotless aircraft
-            use binoculars
             score
             quit
             """);
@@ -68,9 +67,30 @@ public class ProgressionRegressionTests
                                                 north
                                                 take tobacco
                                                 south
+                                                answer phone
                                                 west
                                                 yes
+                                                north
                                                 west
+                                                up
+                                                take binoculars
+                                                down
+                                                east
+                                                south
+                                                south
+                                                east
+                                                use binoculars
+                                                west
+                                                south
+                                                east
+                                                examine claw marks
+                                                west
+                                                north
+                                                east
+                                                examine pilotless aircraft
+                                                use cell door
+                                                use telephone
+                                                use Pat
                                                 pat stay
                                                 east
                                                 pat follow
@@ -92,9 +112,30 @@ public class ProgressionRegressionTests
             north
             take tobacco
             south
+            answer phone
             west
             yes
+            north
             west
+            up
+            take binoculars
+            down
+            east
+            south
+            south
+            east
+            use binoculars
+            west
+            south
+            east
+            examine claw marks
+            west
+            north
+            east
+            examine pilotless aircraft
+            use cell door
+            use telephone
+            use Pat
             pat stay
             east
             west

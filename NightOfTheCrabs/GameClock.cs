@@ -63,6 +63,12 @@ public static class GameClock
         return sunrise - CurrentTime;
     }
 
+    public static TimeSpan TimeUntilNightfall()
+    {
+        var nightfall = CurrentTime.Date.Add(GetSunset(CurrentTime).AddHours(1).ToTimeSpan());
+        return nightfall > CurrentTime ? nightfall - CurrentTime : TimeSpan.Zero;
+    }
+
     private static TimeOnly GetSunrise(DateTime date) =>
         GetScheduleTime(date, AugustSunrises, SeptemberSunrises, new TimeOnly(6, 0));
 

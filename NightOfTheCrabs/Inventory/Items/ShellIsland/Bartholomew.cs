@@ -26,8 +26,12 @@ public class Bartholomew : Item
 
     public override string GetLocationDescription(LocationType locationType)
     {
-        return locationType == LocationType.Cave
-            ? "Bartholomew sits by the entrance with his lantern"
-            : "An old man";
+        return locationType switch
+        {
+            LocationType.Cave => "Bartholomew sits by the entrance with his lantern",
+            LocationType.Beach => "Bartholomew is walking west along the beach, picking through the flotsam",
+            LocationType.Tideline => "Bartholomew is searching the tideline for anything the sea has left behind",
+            _ => "An old man"
+        };
     }
 }

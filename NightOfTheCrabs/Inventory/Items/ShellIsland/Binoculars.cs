@@ -28,12 +28,9 @@ public class Binoculars : Item
                     return "I'm not a spy. I'm curious what they're hiding inside that compound, but on second thought, a sentry with a rifle is reason enough to keep walking.";
 
                 if (GetCurrentLocation()?.GetItem("Pilotless Aircraft") is { } aircraft)
-                    TypeWriteLine(aircraft.Examine());
+                    return aircraft.Examine();
 
-                Story.MilitaryArrest();
-                AddToInventory(new Handcuffs());
-                MovePlayerToDetentionCell();
-                return string.Empty;
+                return "The aircraft are too far away to make out any detail.";
             default:
                 return "You raise the binoculars and scan the horizon. Nothing but sea and sky.";
         }

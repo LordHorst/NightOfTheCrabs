@@ -143,8 +143,9 @@ The officer studies you, then uses the telephone to reach Grisedale through the 
 
 'I saw nothing inside your fence,' you say. 'Only the outside of it.'
 
-A jeep takes you back across the island and leaves you at Mrs Jones's guesthouse. In the lounge, a woman you have not met looks up from a paperback she is clearly not reading. Mrs Jones hurries over, hands wringing. 'Professor! Goodness me, we'd heard the military had taken somebody—'
+A jeep takes you back across the island and leaves you at Mrs Jones's guesthouse. In the lounge, a woman looks up from a paperback she is clearly not reading. Mrs Jones hurries over, hands wringing. 'Professor! Goodness me, we'd heard the military had taken somebody—'
 
+'Pat, this is Professor Davenport,' Mrs Jones says, drawing you both into the lamplight. 'Professor, Pat Benson has been staying with me for a few days. She's taking a little time away from London.'
 'I'm back, Mum,' you say. 'And this time I'm staying out of trouble.' You are not at all sure that you mean it.");
 
 World.World.ReleaseToHotelLounge();

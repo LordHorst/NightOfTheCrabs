@@ -24,6 +24,9 @@ public enum CommandType
     FollowPat,
     LeavePat,
     TalkToItem,
+    TellTruth,
+    TellLie,
+    WalkAlongBeach,
     BeginChapterThree,
     Score,
     Unknown
@@ -45,6 +48,12 @@ public class CommandHandler
         { "i", CommandType.Inventory },
         { "list", CommandType.Inventory },
         { "score", CommandType.Score },
+        { "tell truth", CommandType.TellTruth },
+        { "tell lie", CommandType.TellLie },
+        { "walk along beach", CommandType.WalkAlongBeach },
+        { "walk along the beach", CommandType.WalkAlongBeach },
+        { "walk the beach", CommandType.WalkAlongBeach },
+        { "stroll along the beach", CommandType.WalkAlongBeach },
         { "sleep", CommandType.BeginChapterThree },
         { "wait until morning", CommandType.BeginChapterThree }
     };
@@ -65,6 +74,7 @@ public class CommandHandler
         { "eat", CommandType.EatItem },
         { "talk", CommandType.TalkToItem },
         { "tell", CommandType.TalkToItem },
+        { "ask", CommandType.TalkToItem },
         { "pat follow", CommandType.FollowPat },
         { "pat stay", CommandType.LeavePat }
     };
@@ -156,7 +166,19 @@ public class CommandHandler
                 var target = remainingText.Equals("attack", StringComparison.OrdinalIgnoreCase)
                     ? "pat"
                     : remainingText;
+                var aboutIndex = target.IndexOf(" about ", StringComparison.OrdinalIgnoreCase);
+                if (aboutIndex >= 0)
+                    target = target[..aboutIndex].Trim();
                 HandleItemAction(target, UseItem, "talk to");
+                break;
+            case CommandType.TellTruth:
+                RespondToInterrogation(toldTruth: true);
+                break;
+            case CommandType.TellLie:
+                RespondToInterrogation(toldTruth: false);
+                break;
+            case CommandType.WalkAlongBeach:
+                WalkAlongBeach();
                 break;
             case CommandType.BeginChapterThree:
                 DidSleepThisTurn = BeginChapterThree();

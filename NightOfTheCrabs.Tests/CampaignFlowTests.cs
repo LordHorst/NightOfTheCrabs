@@ -39,7 +39,7 @@ public class CampaignFlowTests
         south
         east
         east
-        use sea
+        walk along the beach
         sleep
         talk pat
         use telephone

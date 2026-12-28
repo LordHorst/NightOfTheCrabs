@@ -2,6 +2,7 @@ using NightOfTheCrabs.Inventory.Items;
 using NightOfTheCrabs.Inventory.Items.Llanbedr;
 using NightOfTheCrabs.Inventory.Items.Military;
 using NightOfTheCrabs.Inventory.Items.ShellIsland;
+using NightOfTheCrabs.Inventory.Items.WdCompound;
 using NightOfTheCrabs.World.House;
 using NightOfTheCrabs.World.House.Upstairs;
 using NightOfTheCrabs.World.Llanbedr;
@@ -30,6 +31,7 @@ public static class World
         Underwater,
         HotelLlanbedr,
         HotelDiningRoom,
+        HotelOffice,
         Laboratory,
         HotelAttic,
         HotelLounge,
@@ -64,7 +66,13 @@ public static class World
     private static Location? _detentionCell;
     private static Location? _interrogationRoom;
     private static Location? _hotelLounge;
+    private static Location? _hotelOffice;
+    private static Location? _hotelCommonRoom;
+    private static Location? _hotelDiningRoom;
+    private static Location? _hotelHallway;
     private static Location? _beach;
+    private static Location? _tideline;
+    private static Location? _bartholomewCave;
     private static Location? _caveMorning;
     private static Location? _waterline;
     private static Location? _underwaterCave;
@@ -72,10 +80,20 @@ public static class World
     private static Location? _quay;
     private static Location? _policeStation;
     private static PatBenson? _pat;
+    private static MrsJones? _mrsJones;
+    private static Bartholomew? _bartholomew;
+    private static Location? _mrsJonesLocation;
+    private static Location? _bartholomewLocation;
+    private static int _mrsJonesMovementTurns;
+    private static int _mrsJonesRouteIndex;
+    private static bool _mrsJonesOffMap;
+    private static int _bartholomewPatrolTurns;
+    private static int _bartholomewRouteIndex;
     private static CommanderGrisedale? _commander;
     private static bool _patFollows;
     private static bool _chapterOneComplete;
     private static bool _chapterTwoComplete;
+    private static int _truthfulInterrogationAnswers;
     private static bool _chapterThreeStarted;
     private static bool _chapterThreeComplete;
     private static bool _chapterFourStarted;
@@ -123,7 +141,13 @@ public static class World
         _detentionCell = null;
         _interrogationRoom = null;
         _hotelLounge = null;
+        _hotelOffice = null;
+        _hotelCommonRoom = null;
+        _hotelDiningRoom = null;
+        _hotelHallway = null;
         _beach = null;
+        _tideline = null;
+        _bartholomewCave = null;
         _caveMorning = null;
         _waterline = null;
         _underwaterCave = null;
@@ -131,10 +155,20 @@ public static class World
         _quay = null;
         _policeStation = null;
         _pat = null;
+        _mrsJones = null;
+        _bartholomew = null;
+        _mrsJonesLocation = null;
+        _bartholomewLocation = null;
+        _mrsJonesMovementTurns = 0;
+        _mrsJonesRouteIndex = 0;
+        _mrsJonesOffMap = false;
+        _bartholomewPatrolTurns = 0;
+        _bartholomewRouteIndex = 0;
         _commander = null;
         _patFollows = false;
         _chapterOneComplete = false;
         _chapterTwoComplete = false;
+        _truthfulInterrogationAnswers = 0;
         _chapterThreeStarted = false;
         _chapterThreeComplete = false;
         _chapterFourStarted = false;
@@ -317,12 +351,20 @@ public static class World
         //ground floor
         var common = new CommonRoom();
         var dining = new DiningRoom();
+        _hotelCommonRoom = common;
+        _hotelDiningRoom = dining;
         //first floor
         var hall = new Hallway();
+        _hotelHallway = hall;
         var attic = new AtticRoom();
         var lounge = new HotelLounge();
         _pat = new PatBenson();
-        lounge.AddItem(_pat);
+        var office = new HotelOffice();
+        _hotelOffice = office;
+        _hotelLounge = lounge;
+        _mrsJones = new MrsJones();
+        office.AddItem(_mrsJones);
+        _mrsJonesLocation = office;
         var policeStation = new PoliceStation();
         var dunes = new Dunes();
         var beach = new Beach();
@@ -330,11 +372,15 @@ public static class World
         var fence = new WdFence();
         _detentionCell = new DetentionCell();
         _interrogationRoom = new InterrogationRoom();
-        _hotelLounge = lounge;
         var cave = new Cave();
+        _bartholomewCave = cave;
         var waterline = new Waterline();
         _beach = beach;
+        _tideline = tideline;
         _waterline = waterline;
+        _bartholomew = new Bartholomew();
+        beach.AddItem(_bartholomew);
+        _bartholomewLocation = beach;
         var underwaterCave = new UnderwaterCave();
         _underwaterCave = underwaterCave;
         _villageShop = new VillageShop();
@@ -348,6 +394,8 @@ public static class World
         common.AddExit("south", hotel);
         hotel.AddExit("west", lounge);
         lounge.AddExit("east", hotel);
+        lounge.AddExit("north", office);
+        office.AddExit("south", lounge);
         hotel.AddExit("east", policeStation);
         policeStation.AddExit("west", hotel);
         hotel.AddExit("south", dunes);
@@ -501,6 +549,127 @@ public static class World
         TypeWriteLine(Story.UnmannedAircraftSighting(_aircraftSightingCount++));
     }
 
+    public static void ProcessHotelPeopleTurn()
+    {
+        ProcessMrsJonesTurn();
+        ProcessBartholomewTurn();
+    }
+
+    private static void ProcessMrsJonesTurn()
+    {
+        if (_mrsJones == null || _hotelOffice == null)
+            return;
+
+        if (GameClock.CurrentTime.Hour >= 22 || GameClock.CurrentTime.Hour < 6)
+        {
+            if (_mrsJonesLocation == _currentLocation)
+                TypeWriteLine("Mrs Jones closes her ledger and slips away for the night.");
+            MoveMrsJonesTo(null);
+            _mrsJonesOffMap = true;
+            return;
+        }
+
+        if (_mrsJonesOffMap)
+        {
+            _mrsJonesOffMap = false;
+            _mrsJonesRouteIndex = 0;
+            MoveMrsJonesTo(_hotelOffice);
+            return;
+        }
+
+        var isInOffice = _mrsJonesLocation == _hotelOffice;
+        if (++_mrsJonesMovementTurns < (isInOffice ? 5 : 2))
+            return;
+
+        _mrsJonesMovementTurns = 0;
+        var route = new[] { _hotelLounge, _hotelCommonRoom, _hotelDiningRoom, _hotelHallway };
+        var destination = isInOffice ? route[_mrsJonesRouteIndex++ % route.Length] : _hotelOffice;
+        var wasHere = _mrsJonesLocation == _currentLocation;
+        var comesHere = destination == _currentLocation;
+        MoveMrsJonesTo(destination);
+        if (wasHere && !comesHere)
+            TypeWriteLine("Mrs Jones steps out to see to her duties.");
+        else if (comesHere && !wasHere)
+            TypeWriteLine("Mrs Jones comes in with a ledger under her arm.");
+    }
+
+    private static void MoveMrsJonesTo(Location? destination)
+    {
+        if (_mrsJones == null || _mrsJonesLocation == destination)
+            return;
+
+        _mrsJonesLocation?.RemoveItem(_mrsJones.Name);
+        _mrsJonesLocation = destination;
+        destination?.AddItem(_mrsJones);
+    }
+
+    private static void ProcessBartholomewTurn()
+    {
+        if (_bartholomew == null || !_chapterOneComplete || _chapterTwoComplete ||
+            _currentLocation?.LocationType is not (LocationType.Dunes or LocationType.Beach or
+                LocationType.Tideline or LocationType.Waterline or LocationType.Cave))
+            return;
+
+        if (GameClock.IsTooDarkOutside)
+        {
+            MoveBartholomewTo(_bartholomewCave);
+            return;
+        }
+
+        if (++_bartholomewPatrolTurns < 5)
+            return;
+
+        _bartholomewPatrolTurns = 0;
+        var route = new[] { _tideline, _beach, _bartholomewCave };
+        var destination = route[_bartholomewRouteIndex++ % route.Length];
+        var wasHere = _bartholomewLocation == _currentLocation;
+        var comesHere = destination == _currentLocation;
+        MoveBartholomewTo(destination);
+        if (wasHere && !comesHere)
+            TypeWriteLine(destination?.LocationType switch
+            {
+                LocationType.Tideline => "Bartholomew shoulders his sack and ambles east toward the tideline.",
+                LocationType.Cave => "Bartholomew turns west toward his little cave, lantern in hand.",
+                _ => "Bartholomew wanders west along the beach."
+            });
+        else if (comesHere && !wasHere)
+            TypeWriteLine("Bartholomew wanders into view, stooping to inspect something the tide has left behind.");
+    }
+
+    private static void MoveBartholomewTo(Location? destination)
+    {
+        if (_bartholomew == null || _bartholomewLocation == destination)
+            return;
+
+        _bartholomewLocation?.RemoveItem(_bartholomew.Name);
+        _bartholomewLocation = destination;
+        destination?.AddItem(_bartholomew);
+    }
+
+    public static void WalkAlongBeach()
+    {
+        if (_chapterTwoComplete)
+        {
+            TypeWriteLine("Chapter Two has ended.");
+            return;
+        }
+
+        if (!_chapterOneComplete || _currentLocation?.LocationType is not
+            (LocationType.Beach or LocationType.Tideline or LocationType.Waterline))
+        {
+            TypeWriteLine("This is not the time or place for a walk along the beach.");
+            return;
+        }
+
+        GameClock.Advance(GameClock.TimeUntilNightfall());
+        TypeWriteLine(_pat != null && IsPatAtCurrentLocation
+            ? "You and Pat stroll along the shore as the last daylight drains from the sky."
+            : "You stroll along the shore as the last daylight drains from the sky.");
+        MoveBartholomewTo(_bartholomewCave);
+        Story.CrabLanding();
+        CompleteChapterTwo();
+    }
+
     public static string AnswerGrisedaleIncomingCall()
     {
         if (!_incomingGrisedaleCallRinging)
@@ -530,9 +699,57 @@ public static class World
         if (_interrogationRoom == null)
             throw new InvalidOperationException("The interrogation room has not been initialized.");
 
+        GameClock.Advance(TimeSpan.FromDays(1));
+        TypeWriteLine("A day passes in the cell. At last, the door opens and you are taken for questioning.");
         TypeWriteLine("\nChapter One ends with your arrest. Chapter Two begins.");
         _currentLocation = _interrogationRoom;
         _currentLocation.DescribeLocation();
+    }
+
+    public static void ArrestAtMilitaryCompound()
+    {
+        if (_chapterOneComplete || _currentLocation?.LocationType != LocationType.WdFence)
+            return;
+
+        Story.MilitaryArrest();
+        AddToInventory(new Handcuffs());
+        MovePlayerToDetentionCell();
+    }
+
+    public static void RespondToInterrogation(bool toldTruth)
+    {
+        if (_currentLocation?.LocationType != LocationType.InterrogationRoom)
+        {
+            TypeWriteLine("There is no one here questioning you.");
+            return;
+        }
+
+        if (CharacterKnowledge.HasDiscovered(KnowledgeType.HasGrisedaleContact))
+        {
+            TypeWriteLine("The officer is waiting for you to speak with Commander Grisedale. Use the telephone.");
+            return;
+        }
+
+        GameClock.Advance(TimeSpan.FromHours(6));
+        if (!toldTruth)
+        {
+            _truthfulInterrogationAnswers = 0;
+            CharacterKnowledge.Discover(KnowledgeType.LiedToMilitary);
+            TypeWriteLine("You give them a lie. The officer catches a contradiction, closes his notebook, and says they will ask again after checking your story.");
+            return;
+        }
+
+        _truthfulInterrogationAnswers++;
+        if (_truthfulInterrogationAnswers < 3)
+        {
+            TypeWriteLine($"You tell the truth again. The officer notes the consistency and says they will verify it before deciding. ({_truthfulInterrogationAnswers}/3)");
+            return;
+        }
+
+        TypeWriteLine("After three rounds of questions, your account holds together. The officers check it with the local police and decide you are a harmless, grieving relative rather than a spy.");
+        TypeWriteLine("They drive you back to Mrs Jones's hotel. In the lounge, Mrs Jones introduces her guest Pat Benson: 'Pat, this is Professor Davenport. Professor, Pat has been keeping me company while she takes a few days away from London.'");
+        CharacterKnowledge.Discover(KnowledgeType.HasGrisedaleContact);
+        ReleaseToHotelLounge();
     }
 
     public static void ReleaseToHotelLounge()
@@ -541,6 +758,11 @@ public static class World
             throw new InvalidOperationException("The hotel lounge has not been initialized.");
 
         Inventory.RemoveItem("Handcuffs");
+        if (_pat != null && !_hotelLounge.HasItem(_pat.Name))
+            _hotelLounge.AddItem(_pat);
+        MoveMrsJonesTo(_hotelLounge);
+        _mrsJonesRouteIndex = 0;
+        _mrsJonesMovementTurns = 0;
         _currentLocation = _hotelLounge;
         _currentLocation.DescribeLocation();
     }
@@ -692,6 +914,8 @@ public static class World
             return;
 
         _chapterTwoComplete = true;
+        _bartholomewLocation?.RemoveItem("Bartholomew");
+        _bartholomewLocation = null;
         TypeWriteLine($"Chapter Two score: {_chapterTwoScore}/25.");
     }
 

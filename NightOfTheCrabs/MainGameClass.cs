@@ -107,9 +107,12 @@ public class MainGameClass
         if (!_isReplaying)
             _commandLog.Add(userAction);
 
+        var timeBeforeClockCommand = GameClock.CurrentTime;
         if (GameClock.HandleCommand(userAction))
         {
             ProcessGrisedaleIncomingCallTurn();
+            if (GameClock.CurrentTime != timeBeforeClockCommand)
+                ProcessHotelPeopleTurn();
             CheckGrisedaleDeadline();
             return;
         }
@@ -119,6 +122,7 @@ public class MainGameClass
             GameClock.AdvanceTurn();
         ProcessGrisedaleIncomingCallTurn();
         ProcessUnmannedAircraftTurn();
+        ProcessHotelPeopleTurn();
         CheckGrisedaleDeadline();
     }
 

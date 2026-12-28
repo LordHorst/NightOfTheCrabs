@@ -1,3 +1,5 @@
+using NightOfTheCrabs.World;
+using static NightOfTheCrabs.Output;
 using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.Llanbedr;
@@ -18,6 +20,13 @@ public class CommanderGrisedale : Item
 
     public override string Use()
     {
+        if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.LiedToMilitary) &&
+            !GetCharacterKnowledge().HasDiscovered(KnowledgeType.GrisedaleHeardAboutLie))
+        {
+            TypeWriteLine("'I heard you changed your story under questioning,' Grisedale says. 'Next time, Davenport, try the truth first.'");
+            GetCharacterKnowledge().Discover(KnowledgeType.GrisedaleHeardAboutLie);
+        }
+
         if (!IsBombPlanted)
             return "Grisedale is coordinating the evacuation. He has no plan for the crabs yet.";
 

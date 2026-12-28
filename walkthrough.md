@@ -33,20 +33,19 @@ Gib die Befehle in dieser Reihenfolge ein:
 25. `west` — zurück zum South End Beach
 26. `north` — zurück zu den Sand Dunes
 27. `east` — erneut zum Compound Fence
-28. `examine pilotless aircraft` — Cliff erkennt durch das Fernglas das konventionelle Fahrwerk der Flugzeuge.
-29. `use binoculars` — nun untersucht Cliff das Compound näher und wird verhaftet; Kapitel 1 endet.
-30. `use cell door` — das Verhör beginnt und Kapitel 2 wird angekündigt.
-31. `use telephone` — Cliff erreicht Grisedale und wird freigelassen. Er kommt in der Hotel Lounge an.
-32. `use Pat` — Pat schlägt einen Spaziergang zum Strand vor.
-33. `pat follow` — Pat begleitet Cliff.
-34. `east` — von der Lounge zum Hotel
-35. `south` — zu den Sand Dunes
-36. `south` — zum South End Beach
-37. `east` — zur Tideline
-38. `east` — zur Waterline
-39. `use sea` — Cliff wird Zeuge von Bartholomews Tod; Kapitel 2 endet.
+28. `examine pilotless aircraft` — Cliff erkennt durch das Fernglas das konventionelle Fahrwerk der Flugzeuge und wird verhaftet; dieser eine Befehl genügt.
+29. `use cell door` — nach einem Tag in Gewahrsam beginnt das Verhör.
+30. `use telephone` — wenn Cliff Grisedales Anruf angenommen hat, erreicht er ihn und wird freigelassen. Andernfalls kann Cliff mit `tell truth` drei Runden lang seine Geschichte bekräftigen; eine Lüge setzt den Fortschritt zurück.
+31. Zurück im Hotel stellt Mrs Jones Cliff ihrer Gästin Pat Benson vor. `use Pat` lädt zum Spaziergang ein.
+32. `pat follow` — Pat begleitet Cliff.
+33. `east` — von der Lounge zum Hotel
+34. `south` — zu den Sand Dunes
+35. `south` — zum South End Beach
+36. `east` — zur Tideline
+37. `east` — zur Waterline
+38. `walk along the beach` — Cliff und Pat gehen bis zum Einbruch der Nacht am Strand entlang; Kapitel 2 endet.
 
-Statt `use sea` kannst du auch `examine sea` eingeben. Damit endet Kapitel 2. Mit `sleep` beginnt anschließend Kapitel 3 am nächsten Morgen.
+Mit `ask Mrs Jones about Bartholomew` kannst du im Hotel nach dem alten Strandgutsammler fragen, sofern Mrs Jones gerade dort ist. Sie ist tagsüber in verschiedenen Hotelräumen unterwegs, nachts aber nicht auf der Karte. Mit `sleep` beginnt anschließend Kapitel 3 am nächsten Morgen.
 
 Mit `pat stay` kannst du Pat an ihrem aktuellen Ort warten lassen. `pat follow` nimmt sie wieder mit, sobald sie am selben Ort wie Cliff ist.
 
@@ -61,7 +60,7 @@ Mit `score` kannst du jederzeit den Gesamtpunktestand prüfen. Im Debug-Build we
 - `take coffee`, danach `drink coffee` (je 1)
 - Im Laboratory: `use microscope` (2), `examine specimen tank` (1), `take camera` (2)
 - Im Attic Room: `take binoculars` (2)
-- Nach `examine claw marks` am Strand am Compound Fence: `examine pilotless aircraft` (2), danach `use binoculars` für die Verhaftung
+- Nach `examine claw marks` am Strand am Compound Fence: `examine pilotless aircraft` (2); dieser Befehl löst zugleich die Verhaftung aus
 
 **Kapitel 2**
 
@@ -71,7 +70,7 @@ Mit `score` kannst du jederzeit den Gesamtpunktestand prüfen. Im Debug-Build we
 - Am South End Beach `use driftwood` (1)
 - In der Cave `use Bartholomew` (2) und `examine flotsam` (1)
 - An der Tideline `examine claw marks` (3) und `use camera` (3)
-- An der Waterline `use sea` (4); zusätzlich gibt es 2 Punkte, wenn Pat bei Cliff ist und die Szene miterlebt.
+- An der Waterline `walk along the beach` (4); zusätzlich gibt es 2 Punkte, wenn Pat bei Cliff ist und die Szene miterlebt.
 
 ## Kapitel 3: Erkundung
 

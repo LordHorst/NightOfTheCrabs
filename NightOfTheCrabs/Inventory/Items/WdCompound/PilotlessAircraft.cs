@@ -1,4 +1,5 @@
 using NightOfTheCrabs.World;
+using static NightOfTheCrabs.Output;
 using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.WdCompound;
@@ -23,7 +24,15 @@ public class PilotlessAircraft : Item
             return "Two small aircraft stand on the runway beyond the wire, too far away to make out any detail. You would need your glasses for a proper look.";
 
         AwardChapterPoints("inspect-pilotless-aircraft", 2);
-        return "Through the glasses the nearest aircraft resolves into detail: a jet in miniature, its skin shimmering in the heat. You study the undercarriage, and your hopes sink. Two wheels, utterly conventional. It could no more land on soft sand than a wardrobe could. Whatever walked out of the sea, it was not one of these.";
+        const string inspection = "Through the glasses the nearest aircraft resolves into detail: a jet in miniature, its skin shimmering in the heat. You study the undercarriage, and your hopes sink. Two wheels, utterly conventional. It could no more land on soft sand than a wardrobe could. Whatever walked out of the sea, it was not one of these.";
+        if (GetCurrentLocation()?.LocationType == LocationType.WdFence)
+        {
+            TypeWriteLine(inspection);
+            ArrestAtMilitaryCompound();
+            return string.Empty;
+        }
+
+        return inspection;
     }
 
     public override string Use()
