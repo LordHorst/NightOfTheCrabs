@@ -6,6 +6,7 @@ public enum KnowledgeType
     HaveTobacco,
     ExaminedBookshelf,
     HasSeenCrabs,
+    SuspectedAircraftConnection,
     HaveBinoculars,
     PackedSuitcase,
     HasGrisedaleContact,
@@ -37,4 +38,6 @@ public class CharacterKnowledge
     {
         _discoveredKnowledge.Remove(knowledge);
     }
+
+    internal void Clear() => _discoveredKnowledge.Clear();
 }

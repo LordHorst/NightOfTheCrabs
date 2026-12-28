@@ -13,9 +13,16 @@ public class MainWindow : Window
     private readonly TextBlock _clock;
     private readonly TextBox _commandInput;
     private readonly MainGameClass _game;
+    private readonly string _historyPath;
+    private readonly List<string> _history = [];
+    private int _historyIndex;
+    private string _historyDraft = string.Empty;
 
     public MainWindow()
     {
+        _historyPath = Path.Combine(AppContext.BaseDirectory, ".history");
+        File.WriteAllText(_historyPath, string.Empty);
+
         Title = "Night of the Crabs";
         Width = 900;
         Height = 650;
@@ -31,7 +38,7 @@ public class MainWindow : Window
         };
         _clock = new TextBlock
         {
-            Text = GameClock.DisplayTime,
+            Text = GameClock.GuiDisplayTime,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(12),
@@ -92,7 +99,8 @@ public class MainWindow : Window
         GameClock.TimeChanged += UpdateClock;
         Closed += OnClosed;
 
-        _game = new MainGameClass(gameBeat: false);
+        _game = new MainGameClass(gameBeat: false, historyEnabled: true);
+        _game.HistoryRestored += RestoreHistory;
         _game.StartGame();
         _commandInput.Focus();
     }
@@ -103,6 +111,20 @@ public class MainWindow : Window
         {
             _commandInput.Clear();
             _game.ContinueAfterIntro();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Up)
+        {
+            RecallPreviousCommand();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Down)
+        {
+            RecallNextCommand();
             e.Handled = true;
             return;
         }
@@ -121,9 +143,50 @@ public class MainWindow : Window
             return;
 
         _commandInput.Clear();
+        File.AppendAllText(_historyPath, command + Environment.NewLine);
+        _history.Add(command);
+        _historyIndex = _history.Count;
+        _historyDraft = string.Empty;
         TypeWriteLine($"> {command}");
         _game.ProcessPlayerAction(command);
         _commandInput.Focus();
+    }
+
+    private void RecallPreviousCommand()
+    {
+        if (_history.Count == 0)
+            return;
+
+        if (_historyIndex == _history.Count)
+            _historyDraft = _commandInput.Text ?? string.Empty;
+
+        if (_historyIndex > 0)
+            _historyIndex--;
+
+        SetCommandInputText(_history[_historyIndex]);
+    }
+
+    private void RecallNextCommand()
+    {
+        if (_historyIndex >= _history.Count)
+            return;
+
+        _historyIndex++;
+        SetCommandInputText(_historyIndex == _history.Count ? _historyDraft : _history[_historyIndex]);
+    }
+
+    private void SetCommandInputText(string text)
+    {
+        _commandInput.Text = text;
+        _commandInput.CaretIndex = text.Length;
+    }
+
+    private void RestoreHistory(IReadOnlyList<string> commands)
+    {
+        _history.Clear();
+        _history.AddRange(commands);
+        _historyIndex = _history.Count;
+        _historyDraft = string.Empty;
     }
 
     private void AppendOutput(string text)
@@ -132,12 +195,14 @@ public class MainWindow : Window
         _transcript.CaretIndex = _transcript.Text.Length;
     }
 
-    private void UpdateClock(DateTime _) => _clock.Text = GameClock.DisplayTime;
+    private void UpdateClock(DateTime _) => _clock.Text = GameClock.GuiDisplayTime;
 
     private void OnClosed(object? sender, EventArgs e)
     {
         TextWritten -= AppendOutput;
         ExitRequested -= Close;
         GameClock.TimeChanged -= UpdateClock;
+        _game.HistoryRestored -= RestoreHistory;
+        File.Delete(_historyPath);
     }
 }

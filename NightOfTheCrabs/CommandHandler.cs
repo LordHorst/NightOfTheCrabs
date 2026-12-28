@@ -33,6 +33,8 @@ public class CommandHandler
 {
     private readonly string[] _direction;
 
+    public bool DidSleepThisTurn { get; private set; }
+
     private static readonly Dictionary<string, CommandType> Commands = new(StringComparer.OrdinalIgnoreCase)
     {
         // Single word commands
@@ -77,6 +79,7 @@ public class CommandHandler
 
     public void HandleCommand(string userAction)
     {
+        DidSleepThisTurn = false;
         var normalizedInput = userAction.ToLower().Trim();
         if (IsGameEnded && normalizedInput is not ("quit" or "exit" or "score"))
         {
@@ -156,7 +159,7 @@ public class CommandHandler
                 HandleItemAction(target, UseItem, "talk to");
                 break;
             case CommandType.BeginChapterThree:
-                BeginChapterThree();
+                DidSleepThisTurn = BeginChapterThree();
                 break;
             case CommandType.Score:
                 TypeWriteLine(GetScoreSummary());

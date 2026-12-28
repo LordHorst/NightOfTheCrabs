@@ -76,7 +76,7 @@ internal static void IntroText()
     TypeWriteLine(@"
 You are Cliff Davenport - professor, botanist, and a man who has always trusted the sea to behave itself.
 
-It is Monday, 19 June 1972. Shortly before seven you are in your laboratory, moving specimens of sea plants from the glass tanks to the drying racks, the small routine of a working morning. Ian and Julie are due at nine, back from their week on the Welsh coast, and Julie will make you something to eat the moment she steps through the door. You are vaguely hungry, and entirely unworried.
+It is Monday, 31 July 1972. Shortly before seven you are in your laboratory, moving specimens of sea plants from the glass tanks to the drying racks, the small routine of a working morning. Ian and Julie are due at nine, back from their week on the Welsh coast, and Julie will make you something to eat the moment she steps through the door. You are vaguely hungry, and entirely unworried.
 
 The morning wears on. Nine o'clock passes. Then ten. At first you are merely impatient; no doubt they lingered somewhere for a last night away and slept it off. By lunchtime the impatience has curdled into something colder. Your thoughts run to road accidents, and to the way Ian drives that old red MG of his, registration MNO 897, far too fast for narrow coast roads.
 
@@ -90,12 +90,12 @@ Inside the house, with your back against the closed door, you know what you know
 internal static void PostIntro()
 {
     TypeWriteLine(@"
-For three days the house holds its breath with you.
+For five days the house holds its breath with you.
 You do no work. You eat little. You smoke through an ounce of tobacco a day and sleep badly in the armchair, because the bedroom is where you last slept as a man with a family. You have been hardened to grief for years, but grief is not the problem. If they were dead, you could mourn them. It is the not knowing that gnaws at you, the possibility sitting in every silent hour like water rising in a lock.
 
 Each morning you ring the police at Harlech. Each morning the answer is the same: the search goes on, everything that can be done is being done. When the inspector promises to telephone the moment there is news, you understand what the promise means. They are not hopeful.
 
-And so, on Saturday morning, you decide to stop waiting.
+And so, on Saturday, 5 August, you decide to stop waiting.
 
 The mantel clock shows eight. Morning sun reaches across the living room, catching the telephone on the side table.
 
@@ -118,8 +118,6 @@ The line clicks dead. At least now you know you have someone to call on in shoul
     internal static void MilitaryArrest()
     {
         TypeWriteLine(@"
-You settle the glasses on the nearest of the small aircraft, working the focus back and forth. Its lines are those of a jet shrunk to glider size, silent and predatory on the runway. You study the undercarriage carefully: two ordinary wheels, nothing more. No exotic landing gear, no secret device. Which means the prints out on the sand were made by something else entirely.
-
 The thought has barely formed when a voice cuts through the grass behind you.
 'Don't move.'
 You turn your head. A man in uniform is kneeling barely five yards away, and what he holds is not a rifle but a compact automatic pistol, aimed steadily at your back. A second figure rises at your other side. You never heard either of them approach.
@@ -128,6 +126,11 @@ There is nothing to be gained by arguing with a cocked pistol. You stand, and th
 You are led to a squat, flat-roofed concrete building set apart from the huts. The door is unlocked, you are pushed over the threshold, and before you can get your bearings the door swings shut and the lock clicks home.");
 TypeWriteLine("\nEnd of Chapter One.");
     }
+
+    internal static string UnmannedAircraftSighting(int sightingNumber) =>
+        sightingNumber % 2 == 0
+            ? "A thin mechanical whine drifts over the surf. A small unmanned aircraft crosses above the dunes and banks inland toward the military compound."
+            : "The whine returns, louder this time. Another unmanned aircraft flashes in the sun, then vanishes inland over the dunes.";
 
     internal static string InterrogationAndRelease()
     {

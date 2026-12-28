@@ -83,6 +83,8 @@ public static class World
     private static bool _incomingGrisedaleCallStarted;
     private static bool _incomingGrisedaleCallRinging;
     private static int _incomingGrisedaleCallTurnsRemaining;
+    private static int _beachTurnsSinceAircraftSighting;
+    private static int _aircraftSightingCount;
     private static bool _grisedaleArrived;
     private static bool _bombPlanted;
     private static bool _sprayPlanReady;
@@ -105,6 +107,62 @@ public static class World
     private const int GrisedaleCallRingingTurns = 10;
 
     public static bool IsGrisedaleCallRinging => _incomingGrisedaleCallRinging;
+
+    internal static void InitializeNewGame()
+    {
+        ResetState();
+        InitializeLlanbedr();
+        InitializeLondon();
+        InitializeMovementRestrictions();
+    }
+
+    private static void ResetState()
+    {
+        _currentLocation = null;
+        _livingRoom = null;
+        _detentionCell = null;
+        _interrogationRoom = null;
+        _hotelLounge = null;
+        _beach = null;
+        _caveMorning = null;
+        _waterline = null;
+        _underwaterCave = null;
+        _villageShop = null;
+        _quay = null;
+        _policeStation = null;
+        _pat = null;
+        _commander = null;
+        _patFollows = false;
+        _chapterOneComplete = false;
+        _chapterTwoComplete = false;
+        _chapterThreeStarted = false;
+        _chapterThreeComplete = false;
+        _chapterFourStarted = false;
+        _gameEnded = false;
+        _incomingGrisedaleCallStarted = false;
+        _incomingGrisedaleCallRinging = false;
+        _incomingGrisedaleCallTurnsRemaining = 0;
+        _beachTurnsSinceAircraftSighting = 0;
+        _aircraftSightingCount = 0;
+        _grisedaleArrived = false;
+        _bombPlanted = false;
+        _sprayPlanReady = false;
+        _coastOverrunPending = false;
+        _paraquatAvailableAtArrival = false;
+        _grisedaleDeadline = null;
+        _chapterOneScore = 0;
+        _chapterTwoScore = 0;
+        _chapterThreeScore = 0;
+        _chapterFourScore = 0;
+        _awaitingLlanbedrConfirmation = false;
+        _awaitingHomeConfirmation = false;
+        _confirmingHomeTravel = false;
+        AwardedScoreEvents.Clear();
+        Inventory.Clear();
+        CharacterKnowledge.Clear();
+        MovementRestrictions.Clear();
+        TravelDestinations.Clear();
+    }
 
     private static void AddTravelDestination(TravelDestination destination)
     {
@@ -399,28 +457,48 @@ public static class World
 
     public static void ProcessGrisedaleIncomingCallTurn()
     {
-        var callJustStarted = false;
         if (!_incomingGrisedaleCallStarted && GameClock.CurrentTime >= GrisedaleCallTime)
         {
             _incomingGrisedaleCallStarted = true;
-            _incomingGrisedaleCallRinging = true;
-            _incomingGrisedaleCallTurnsRemaining = GrisedaleCallRingingTurns;
-            callJustStarted = true;
+            _incomingGrisedaleCallRinging = _currentLocation?.WorldLocationType == WorldLocationType.London;
+            _incomingGrisedaleCallTurnsRemaining =
+                _incomingGrisedaleCallRinging ? GrisedaleCallRingingTurns : 0;
         }
 
         if (!_incomingGrisedaleCallRinging)
             return;
 
-        TypeWriteLine("The telephone is ringing in the living room.");
-        if (callJustStarted)
+        if (_currentLocation?.WorldLocationType != WorldLocationType.London)
+        {
+            _incomingGrisedaleCallRinging = false;
+            _incomingGrisedaleCallTurnsRemaining = 0;
             return;
+        }
 
+        TypeWriteLine("The telephone is ringing in the living room.");
         _incomingGrisedaleCallTurnsRemaining--;
         if (_incomingGrisedaleCallTurnsRemaining == 0)
         {
             _incomingGrisedaleCallRinging = false;
             TypeWriteLine("The telephone stops ringing.");
         }
+    }
+
+    public static void ProcessUnmannedAircraftTurn()
+    {
+        if (_chapterTwoComplete ||
+            _currentLocation?.LocationType is not (LocationType.Beach or LocationType.Tideline))
+        {
+            _beachTurnsSinceAircraftSighting = 0;
+            return;
+        }
+
+        _beachTurnsSinceAircraftSighting++;
+        if (_beachTurnsSinceAircraftSighting < 2)
+            return;
+
+        _beachTurnsSinceAircraftSighting = 0;
+        TypeWriteLine(Story.UnmannedAircraftSighting(_aircraftSightingCount++));
     }
 
     public static string AnswerGrisedaleIncomingCall()
@@ -497,7 +575,7 @@ public static class World
     public static bool IsChapterTwoComplete => _chapterTwoComplete;
     public static bool IsChapterThreeStarted => _chapterThreeStarted;
 
-    public static void BeginChapterThree()
+    public static bool BeginChapterThree()
     {
         if (_coastOverrunPending)
         {
@@ -505,48 +583,51 @@ public static class World
             GameClock.Advance(TimeSpan.FromHours(8));
             _gameEnded = true;
             Story.CoastOverrunEnding();
-            return;
+            return true;
         }
 
-        if (!_chapterTwoComplete)
+        if (_chapterTwoComplete && !_chapterThreeStarted)
         {
-            TypeWriteLine("It is not time to sleep yet.");
-            return;
+            if (_hotelLounge == null || _beach == null || _caveMorning == null || _waterline == null)
+                throw new InvalidOperationException("Chapter Three locations have not been initialized.");
+
+            _chapterThreeStarted = true;
+            GameClock.Advance(GameClock.TimeUntilNextSunrise());
+            if (CharacterKnowledge.HasDiscovered(KnowledgeType.CalledGrisedale))
+                StartGrisedaleCountdown();
+            var wasWithPat = IsPatAtCurrentLocation;
+            _waterline.RemoveItem("Sea");
+
+            _beach.AddExit("west", _caveMorning);
+            _caveMorning.AddExit("east", _beach);
+            _waterline.AddExit("north", _caveMorning);
+            _caveMorning.AddExit("south", _waterline);
+            _waterline.AddItem(new CrabTracks());
+
+            if (wasWithPat && _pat != null && _currentLocation != null)
+            {
+                _currentLocation.RemoveItem(_pat.Name);
+                _hotelLounge.AddItem(_pat);
+            }
+
+            _currentLocation = _hotelLounge;
+            _policeStation?.AddExit("east", _villageShop);
+            _villageShop?.AddExit("west", _policeStation);
+            TypeWriteLine(Story.ChapterThreeIntro());
+            _currentLocation.DescribeLocation();
+            return true;
         }
 
-        if (_chapterThreeStarted)
+        if (!GameClock.IsTooDarkOutside)
         {
-            TypeWriteLine("Morning has already come.");
-            return;
+            TypeWriteLine("It is not late enough to sleep yet.");
+            return false;
         }
 
-        if (_hotelLounge == null || _beach == null || _caveMorning == null || _waterline == null)
-            throw new InvalidOperationException("Chapter Three locations have not been initialized.");
-
-        _chapterThreeStarted = true;
-        GameClock.Advance(TimeSpan.FromHours(12));
-        if (CharacterKnowledge.HasDiscovered(KnowledgeType.CalledGrisedale))
-            StartGrisedaleCountdown();
-        var wasWithPat = IsPatAtCurrentLocation;
-        _waterline.RemoveItem("Sea");
-
-        _beach.AddExit("west", _caveMorning);
-        _caveMorning.AddExit("east", _beach);
-        _waterline.AddExit("north", _caveMorning);
-        _caveMorning.AddExit("south", _waterline);
-        _waterline.AddItem(new CrabTracks());
-
-        if (wasWithPat && _pat != null && _currentLocation != null)
-        {
-            _currentLocation.RemoveItem(_pat.Name);
-            _hotelLounge.AddItem(_pat);
-        }
-
-        _currentLocation = _hotelLounge;
-        _policeStation?.AddExit("east", _villageShop);
-        _villageShop?.AddExit("west", _policeStation);
-        TypeWriteLine(Story.ChapterThreeIntro());
-        _currentLocation.DescribeLocation();
+        GameClock.Advance(GameClock.TimeUntilNextSunrise());
+        TypeWriteLine($"You sleep until morning. It is now {GameClock.DisplayTime}.");
+        DescribeCurrentLocation();
+        return true;
     }
 
     public static void AwardChapterPoints(string eventKey, int points)
@@ -634,6 +715,12 @@ public static class World
             if (!CanMove(_currentLocation.WorldLocationType, newLocation.WorldLocationType))
                 return false;
 
+            if (GameClock.IsTooDarkOutside && !_bombPlanted && IsOutdoors(newLocation.LocationType))
+            {
+                TypeWriteLine("It is too dark to see your way outside. Wait until morning.");
+                return false;
+            }
+
             if (newLocation.LocationType == LocationType.UnderwaterCave &&
                 !Inventory.HasItem("Diving Kit"))
             {
@@ -651,6 +738,10 @@ public static class World
         
         return true;
     }
+
+    private static bool IsOutdoors(LocationType locationType) => locationType is
+        LocationType.Outside or LocationType.Garden or LocationType.Dunes or LocationType.Beach or
+        LocationType.Tideline or LocationType.WdFence or LocationType.Waterline or LocationType.Quay;
 
     private static bool MovePatWithPlayer(Location? previousLocation, Location? newLocation)
     {

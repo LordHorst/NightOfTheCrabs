@@ -1,3 +1,4 @@
+using NightOfTheCrabs.World;
 using static NightOfTheCrabs.World.World;
 
 namespace NightOfTheCrabs.Inventory.Items.WdCompound;
@@ -15,14 +16,14 @@ public class PilotlessAircraft : Item
 
     public override string Examine()
     {
+        if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.SuspectedAircraftConnection))
+            return "The aircraft are too far away to make out any detail. You have no reason to study a restricted military compound.";
+
+        if (!GetInventory().HasItem("binoculars"))
+            return "Two small aircraft stand on the runway beyond the wire, too far away to make out any detail. You would need your glasses for a proper look.";
+
         AwardChapterPoints("inspect-pilotless-aircraft", 2);
-
-        if (GetInventory().HasItem("binoculars"))
-        {
-            return "Through the glasses the nearest aircraft resolves into detail: a jet in miniature, its skin shimmering in the heat. You study the undercarriage, and your hopes sink. Two wheels, utterly conventional. It could no more land on soft sand than a wardrobe could. Whatever walked out of the sea, it was not one of these.";
-        }
-
-        return "Two small aircraft stand on the runway beyond the wire, too far away to make out any detail. You would need your glasses for a proper look.";
+        return "Through the glasses the nearest aircraft resolves into detail: a jet in miniature, its skin shimmering in the heat. You study the undercarriage, and your hopes sink. Two wheels, utterly conventional. It could no more land on soft sand than a wardrobe could. Whatever walked out of the sea, it was not one of these.";
     }
 
     public override string Use()

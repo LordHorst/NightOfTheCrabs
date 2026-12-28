@@ -11,7 +11,7 @@ accumulated — a few local newspapers and yellow press outlets; bits and pieces
 The top shelf holds a row of Reader’s Digest Condensed Books, their spines dulled by years of handling. Next to them, a scattering of Guy N. Smith paperbacks,
 their covers creased, promising pulpish horrors in the British landscape. 
 
-Lower down, the fare turns more eclectic: “Practical Sea Fishing”, “The Observer’s Book of Birds”, and a dog-eared paperback of “Flying Saucers Have Landed”,
+Lower down, the fare turns more eclectic: “Practical Sea Fishing”, “Crustacea: An Anatomical and Behavioral Study”, and a dog-eared paperback of “Flying Saucers Have Landed”,
 its lurid cover a flash of 1950s paranoia. There’s even a battered copy of “The Complete Works of William Shakespeare”, its pages as brittle as autumn leaves.
 
 One shelf is dedicated to magazines, stacked in uneven piles: last year’s Country Life, a few tatty Woman’s Weeklies, several Angler’s Mails, and — rather

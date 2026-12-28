@@ -6,10 +6,23 @@ public static class Output
 {
     private static int _pendingPoints;
     private static int _linesOnCurrentPage;
+    private static bool _suppressOutput;
     private const string ContinuePrompt = "Press any key to continue";
 
     public static event Action<string>? TextWritten;
     public static event Action? ExitRequested;
+
+    internal static bool SuppressOutput
+    {
+        get => _suppressOutput;
+        set => _suppressOutput = value;
+    }
+
+    internal static void ResetTransientState()
+    {
+        _pendingPoints = 0;
+        _linesOnCurrentPage = 0;
+    }
 
     internal static void QueuePointsAwarded(int points)
     {
@@ -19,6 +32,9 @@ public static class Output
 
     internal static void TypeWrite(string? text = null)
     {
+        if (_suppressOutput)
+            return;
+
         if (string.IsNullOrEmpty(text))
         {
             Write("");
@@ -28,6 +44,12 @@ public static class Output
         if (TextWritten != null)
         {
             Write(text);
+            return;
+        }
+
+        if (Console.IsOutputRedirected)
+        {
+            Console.Write(text);
             return;
         }
 
@@ -48,6 +70,9 @@ public static class Output
         bool paginate = true)
     {
         text = AppendPendingPoints(text);
+        if (_suppressOutput)
+            return "";
+
         if (string.IsNullOrEmpty(text))
         {
             if (TextWritten is not null)
@@ -63,13 +88,20 @@ public static class Output
             return "";
         }
 
+        if (Console.IsOutputRedirected)
+        {
+            Console.WriteLine(text);
+            return "";
+        }
+
 #if DEBUG
         characterDelay = 0;
         lineDelay = 1;
 #endif
 
         WriteConsolePaged(text + Environment.NewLine, characterDelay, paginate);
-        Thread.Sleep(lineDelay);
+        if (lineDelay > 0)
+            Thread.Sleep(lineDelay);
         return "";
     }
 
@@ -144,6 +176,9 @@ public static class Output
 
     internal static void Write(string text)
     {
+        if (_suppressOutput)
+            return;
+
         if (TextWritten is { } handler)
             handler(text);
         else

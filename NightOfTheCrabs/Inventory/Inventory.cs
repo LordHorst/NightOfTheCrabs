@@ -64,4 +64,6 @@ public class Inventory
     {
         InventoryItems(_items);
     }
+
+    internal void Clear() => _items.Clear();
 }
