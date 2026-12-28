@@ -19,16 +19,23 @@ public class HotelInteractionTests
             west
             yes
             north
-            read bookshelf
-            examine book
+            take practical sea fishing
+            take reader's digest
+            take popular mechanics
             take book
             inventory
             quit
             """);
 
         Assert.Contains("A well-used bookshelf crowded with paperbacks, Reader's Digest volumes, and dog-eared magazines", output);
-        Assert.Contains("You leaf through a Reader's Digest Condensed Book", output);
-        Assert.Contains("Interesting. I might want to study this properly later.", output);
+        Assert.Contains("You skim a chapter on beach casting.", output);
+        Assert.Contains("You flip through Reader's Digest:", output);
+        Assert.Contains("You browse a 1968 issue of Popular Mechanics.", output);
+        Assert.Contains("Interesting. You might want to study it properly later.", output);
+        Assert.DoesNotContain("You pick up the Practical Sea Fishing.", output);
+        Assert.DoesNotContain("You pick up the Reader's Digest.", output);
+        Assert.DoesNotContain("You pick up the Popular Mechanics.", output);
+        Assert.DoesNotContain("You pick up the Crustacea:", output);
         Assert.Contains("In your inventory you have:", output);
     }
 

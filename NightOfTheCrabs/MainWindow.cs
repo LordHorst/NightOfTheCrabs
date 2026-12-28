@@ -149,6 +149,7 @@ public class MainWindow : Window
         _historyDraft = string.Empty;
         TypeWriteLine($"> {command}");
         _game.ProcessPlayerAction(command);
+        TypeWriteLine();
         _commandInput.Focus();
     }
 

@@ -31,7 +31,7 @@ No longer premature, Dr. Malden. You turn to the notes on habitat: on the shelte
 You cannot dredge for it. You cannot shell it from a distance, not without finding it first.
 Sooner or later, someone is going to have to go down after them. Down into the cold and the dark, in a diving suit and a cylinder of air, with a lamp and a sharpened sense of his own mortality.
 You close the book, suddenly certain who that someone will be.",
-        alternateNames: ["book", "crabbook", "crabs book"],
+        alternateNames: ["book", "crabbook", "crabs book", "crustacea", "anatomical and behavioral study"],
         canBePickedUp: false, canBeRead: false)
     {
         CanBeUsed = true;
@@ -40,28 +40,28 @@ You close the book, suddenly certain who that someone will be.",
 
     public override string GetLocationDescription(LocationType locationType)
     {
-        if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
+        var bookshelfExamined = GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf);
+        var hasSeenCrabs = GetCharacterKnowledge().HasDiscovered(KnowledgeType.HasSeenCrabs);
+        if (bookshelfExamined && hasSeenCrabs)
         {
             CanBePickedUp = true;
             CanBeRead = true;
         }
 
         // Only show the book if the bookshelf has been examined
-        return GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf)
-            ? "A book about crabs catches your eye among the scientific volumes"
+        return bookshelfExamined
+            ? "A book about crabs catches your eye among the paperbacks and magazines"
             : string.Empty; // Return empty string to hide the item from the location description
     }
 
     public override string GetCantPickUpReason()
     {
-        if (GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
-        {
-            CanBePickedUp = true; // Allow picking up once bookshelf is examined
-            CanBeRead = true;
-            return string.Empty;
-        }
+        if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.HasSeenCrabs))
+            return EarlyReadingText;
 
-        return "There are many books in this room. Be more specific.";
+        CanBePickedUp = true;
+        CanBeRead = true;
+        return string.Empty;
     }
 
     public override string Read()
@@ -71,6 +71,9 @@ You close the book, suddenly certain who that someone will be.",
 
     public override string Examine()
     {
+        if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.HasSeenCrabs))
+            return EarlyReadingText;
+
         if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.ExaminedBookshelf))
         {
             GetCharacterKnowledge().Discover(KnowledgeType.ExaminedBookshelf);
@@ -94,10 +97,6 @@ You close the book, suddenly certain who that someone will be.",
         return string.Empty;
     }
 
-    public override void OnPickUp()
-    {
-        base.OnPickUp();
-        if (!GetCharacterKnowledge().HasDiscovered(KnowledgeType.HasSeenCrabs))
-            TypeWriteLine("Interesting. I might want to study this properly later.");
-    }
+    private const string EarlyReadingText =
+        "You open the book at random and skim a few pages about crab anatomy and behaviour. Interesting. You might want to study it properly later. For now, you put it back on the shelf.";
 }

@@ -69,6 +69,7 @@ public class MainGameClass
                 break;
             }
             ProcessPlayerAction(userAction);
+            TypeWriteLine();
         }
 
         TypeWriteLine(_gameBeat ? "You beat the game!" : "You lost.");

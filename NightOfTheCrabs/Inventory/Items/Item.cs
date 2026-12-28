@@ -149,7 +149,7 @@ public class Item
         return CanBePickedUp ? string.Empty : CantPickupMessage ?? $"The {Name} is too heavy to carry.";
     }
 
-    public virtual void OnPickUp()
+    public void OnPickUp()
     {
         if (AssociatedKnowledge.HasValue && GetCharacterKnowledge() != null)
         {

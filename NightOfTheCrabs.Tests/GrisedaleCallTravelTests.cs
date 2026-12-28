@@ -65,4 +65,24 @@ public class GrisedaleCallTravelTests
         Assert.Contains("Total score: 3/100", output);
     }
 
+    [Fact]
+    public async Task TravelConfirmationLeavesAVisualGapBeforeTheNextPrompt()
+    {
+        var output = await GameProcess.RunAsync("""
+            take pipe
+            up
+            pack suitcase
+            down
+            north
+            take tobacco
+            south
+            answer phone
+            west
+            yes
+            quit
+            """);
+
+        Assert.Contains("- south (Sand Dunes)" + Environment.NewLine + Environment.NewLine + "? ", output);
+    }
+
 }

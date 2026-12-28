@@ -18,5 +18,21 @@ On another wall is a large bookshelf. Filled with various books and magazines to
     {
         AddItem(new Bookshelf());
         AddItem(new CrabBook());
+        AddItem(new ShelfReadingMaterial(
+            "Practical Sea Fishing",
+            "You skim a chapter on beach casting. The author insists that patience, the right tide, and a sound knot can overcome almost anything. You are not entirely convinced about the last claim.",
+            ["sea fishing", "fishing book"]));
+        AddItem(new ShelfReadingMaterial(
+            "Reader's Digest",
+            "You flip through Reader's Digest: household tips, a condensed adventure story, and a joke about a forgetful husband. The joke is old, but the story has a brisk, satisfying ending.",
+            ["readers digest", "digest"]));
+        AddItem(new ShelfReadingMaterial(
+            "Popular Mechanics",
+            "You browse a 1968 issue of Popular Mechanics. One article cheerfully explains how to build a fallout shelter beneath your garden shed; another promises that the future belongs to the home computer.",
+            ["popular mechanics magazine"]));
+        AddItem(new ShelfReadingMaterial(
+            "Angler's Mail",
+            "You thumb through Angler's Mail. Between reports of record catches and advertisements for improbably advanced reels, a short note recommends the quieter pools along the Mawddach.",
+            ["anglers mail", "fishing magazine"]));
     }
 }
