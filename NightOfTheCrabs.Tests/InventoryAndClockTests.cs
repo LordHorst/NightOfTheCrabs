@@ -69,6 +69,24 @@ public class InventoryAndClockTests
     }
 
     [Fact]
+    public async Task InventoryAndScoreDoNotAdvanceGameTime()
+    {
+        var output = await GameProcess.RunAsync("""
+            time turn 10
+            inventory
+            score
+            inv
+            list
+            i
+            time
+            quit
+            """);
+
+        Assert.Contains("Current game time: 05 Aug, 08:00 (Day 1). One turn takes 10 minutes.", output);
+        Assert.Equal(1, CountOccurrences(output, "Current game time: 05 Aug, 08:00 (Day 1)."));
+    }
+
+    [Fact]
     public async Task OutdoorMovementStopsAtAnHourAfterSunsetAndSleepResumesAtSunrise()
     {
         var output = await GameProcess.RunAsync("""

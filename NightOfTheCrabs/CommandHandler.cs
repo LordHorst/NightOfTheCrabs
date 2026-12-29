@@ -37,6 +37,7 @@ public class CommandHandler
     private readonly string[] _direction;
 
     public bool DidSleepThisTurn { get; private set; }
+    public bool ConsumesTurn { get; private set; }
 
     private static readonly Dictionary<string, CommandType> Commands = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -90,6 +91,7 @@ public class CommandHandler
     public void HandleCommand(string userAction)
     {
         DidSleepThisTurn = false;
+        ConsumesTurn = true;
         var normalizedInput = userAction.ToLower().Trim();
         if (IsGameEnded && normalizedInput is not ("quit" or "exit" or "score"))
         {
@@ -115,6 +117,7 @@ public class CommandHandler
         }
 #endif
         var (commandType, remainingText) = DetermineCommandTypeAndRemainingText(normalizedInput);
+        ConsumesTurn = commandType is not (CommandType.Inventory or CommandType.Score);
 
         switch (commandType)
         {

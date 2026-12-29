@@ -118,12 +118,15 @@ public class MainGameClass
         }
 
         _commandHandler.HandleCommand(userAction);
-        if (!IsGameEnded && !_commandHandler.DidSleepThisTurn)
-            GameClock.AdvanceTurn();
-        ProcessGrisedaleIncomingCallTurn();
-        ProcessUnmannedAircraftTurn();
-        ProcessHotelPeopleTurn();
-        CheckGrisedaleDeadline();
+        if (_commandHandler.ConsumesTurn)
+        {
+            if (!IsGameEnded && !_commandHandler.DidSleepThisTurn)
+                GameClock.AdvanceTurn();
+            ProcessGrisedaleIncomingCallTurn();
+            ProcessUnmannedAircraftTurn();
+            ProcessHotelPeopleTurn();
+            CheckGrisedaleDeadline();
+        }
     }
 
     private bool HandleSaveCommand(string input)
