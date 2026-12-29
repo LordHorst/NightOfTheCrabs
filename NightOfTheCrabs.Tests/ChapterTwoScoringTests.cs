@@ -120,6 +120,7 @@ public class ChapterTwoScoringTests
         Assert.True(refusal >= 0 && refusal < suspicion, output);
         Assert.Contains("I'm curious what they're hiding inside that compound", output);
         Assert.True(aircraftSighting >= 0 && aircraftSighting < suspicion, output);
+        Assert.Contains("\n\nA thin mechanical whine", output.Replace("\r\n", "\n"));
         Assert.True(secondAircraftSighting > suspicion, output);
         Assert.True(suspicion < aircraftInspection && aircraftInspection < arrest, output);
         Assert.Equal(1, CountOccurrences(output, "Two wheels, utterly conventional."));

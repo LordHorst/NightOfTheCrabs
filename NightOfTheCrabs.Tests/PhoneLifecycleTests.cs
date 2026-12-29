@@ -32,6 +32,7 @@ public class PhoneLifecycleTests
 
         Assert.Equal(10, CountOccurrences(output, "The telephone is ringing in the living room."));
         Assert.Equal(1, CountOccurrences(output, "The telephone stops ringing."));
+        Assert.Contains("\n\nThe telephone is ringing in the living room.", output.Replace("\r\n", "\n"));
         Assert.Contains("The telephone is silent.", output);
     }
 

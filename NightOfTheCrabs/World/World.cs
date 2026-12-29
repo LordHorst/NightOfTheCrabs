@@ -523,7 +523,7 @@ public static class World
             return;
         }
 
-        TypeWriteLine("The telephone is ringing in the living room.");
+        TypeWriteLine("\nThe telephone is ringing in the living room.");
         _incomingGrisedaleCallTurnsRemaining--;
         if (_incomingGrisedaleCallTurnsRemaining == 0)
         {
@@ -546,7 +546,7 @@ public static class World
             return;
 
         _beachTurnsSinceAircraftSighting = 0;
-        TypeWriteLine(Story.UnmannedAircraftSighting(_aircraftSightingCount++));
+        TypeWriteLine($"\n{Story.UnmannedAircraftSighting(_aircraftSightingCount++)}");
     }
 
     public static void ProcessHotelPeopleTurn()
