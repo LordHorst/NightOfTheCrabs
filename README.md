@@ -21,13 +21,13 @@ Install the [.NET 9 SDK for Linux](https://learn.microsoft.com/dotnet/core/insta
 git clone https://github.com/LordHorst/NightOfTheCrabs.git
 cd NightOfTheCrabs
 dotnet restore
-dotnet run --project NightOfTheCrabs
+dotnet run --project NightOfTheCrabs --configuration Release
 ```
 
 For the console version, run:
 
 ```sh
-dotnet run --project NightOfTheCrabs -- --console
+dotnet run --project NightOfTheCrabs --configuration Release -- --console
 ```
 
 Launch the GUI from a Linux desktop session. The console version can also run on a headless system.
@@ -40,21 +40,18 @@ Install the [.NET 9 SDK for Windows](https://learn.microsoft.com/dotnet/core/ins
 git clone https://github.com/LordHorst/NightOfTheCrabs.git
 cd NightOfTheCrabs
 dotnet restore
-dotnet run --project NightOfTheCrabs
+dotnet run --project NightOfTheCrabs --configuration Release
 ```
 
 To run the console version from the terminal:
 
 ```powershell
-dotnet run --project NightOfTheCrabs -- --console
+dotnet run --project NightOfTheCrabs --configuration Release -- --console
 ```
 
-## Build
+## Running the game
 
-Create a Release build with:
+Following the above instructions, the files will be located at `NightOfTheCrabs/bin/Release/net9.0/`. You can run the executeable directly from this folder, or create a shortcut in a more convenient location.
 
-```sh
-dotnet build NightOfTheCrabs.sln --configuration Release
-```
-
-Building the game requires the .NET SDK. The SDK includes the runtime needed to run it.
+For Windows users: Simply double click the .exe    
+For Linux users: Use `wine` to run the .exe
