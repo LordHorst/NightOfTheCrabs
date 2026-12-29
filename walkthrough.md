@@ -24,9 +24,6 @@ Gib die Befehle in dieser Reihenfolge ein:
 16. `east` — in den Common Room
 17. `south` — zum Hotel
 18. `south` — zu den Sand Dunes
-19. `east` — zum Compound Fence
-20. `use binoculars` — Cliff weigert sich zunächst, das Compound näher zu untersuchen.
-21. `west` — zurück zu den Sand Dunes
 22. `south` — zum South End Beach
 23. `east` — zur Tideline
 24. `examine claw marks` — Cliff sieht die riesigen Spuren und vermutet einen Zusammenhang mit den unmanned aircrafts, die gelegentlich über dem Strand zu sehen und zu hören sind.
